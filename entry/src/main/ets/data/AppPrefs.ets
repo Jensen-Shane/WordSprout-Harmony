@@ -1,0 +1,90 @@
+import { common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
+
+export interface PrefsSnapshot {
+  activeBookId: number;
+  reviewMode: string;
+  reminderEnabled: boolean;
+  reminderHour: number;
+  reminderMinute: number;
+  reminderId: number;
+}
+
+const STORE_NAME: string = 'wordsprout_prefs';
+const KEY_ACTIVE_BOOK: string = 'active_book_id';
+const KEY_REVIEW_MODE: string = 'review_mode';
+const KEY_REMINDER_ENABLED: string = 'reminder_enabled';
+const KEY_REMINDER_HOUR: string = 'reminder_hour';
+const KEY_REMINDER_MINUTE: string = 'reminder_minute';
+const KEY_REMINDER_ID: string = 'reminder_id';
+
+export class AppPrefs {
+  private prefs: preferences.Preferences | null = null;
+
+  async init(context: common.UIAbilityContext): Promise<void> {
+    if (this.prefs !== null) {
+      return;
+    }
+    this.prefs = await preferences.getPreferences(context, STORE_NAME);
+  }
+
+  private requirePrefs(): preferences.Preferences {
+    if (this.prefs === null) {
+      throw new Error('偏好设置尚未初始化');
+    }
+    return this.prefs;
+  }
+
+  async load(): Promise<PrefsSnapshot> {
+    const p = this.requirePrefs();
+    const activeRaw = await p.get(KEY_ACTIVE_BOOK, -1);
+    const modeRaw = await p.get(KEY_REVIEW_MODE, 'FLIP');
+    const enabledRaw = await p.get(KEY_REMINDER_ENABLED, false);
+    const hourRaw = await p.get(KEY_REMINDER_HOUR, 20);
+    const minuteRaw = await p.get(KEY_REMINDER_MINUTE, 0);
+    const reminderIdRaw = await p.get(KEY_REMINDER_ID, 0);
+    const mode = typeof modeRaw === 'string' && (modeRaw === 'FLIP' || modeRaw === 'CHOICE' || modeRaw === 'SPELL')
+      ? modeRaw : 'FLIP';
+    const hour = typeof hourRaw === 'number' ? Math.min(23, Math.max(0, Math.round(hourRaw))) : 20;
+    const minute = typeof minuteRaw === 'number' ? Math.min(59, Math.max(0, Math.round(minuteRaw))) : 0;
+    return {
+      activeBookId: typeof activeRaw === 'number' ? activeRaw : -1,
+      reviewMode: mode,
+      reminderEnabled: enabledRaw === true,
+      reminderHour: hour,
+      reminderMinute: minute,
+      reminderId: typeof reminderIdRaw === 'number' ? reminderIdRaw : 0,
+    };
+  }
+
+  async setActiveBook(bookId: number): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_ACTIVE_BOOK, bookId);
+    await p.flush();
+  }
+
+  async setReviewMode(mode: string): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_REVIEW_MODE, mode);
+    await p.flush();
+  }
+
+  async setReminderEnabled(enabled: boolean): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_REMINDER_ENABLED, enabled);
+    await p.flush();
+  }
+
+  async setReminderTime(hour: number, minute: number): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_REMINDER_HOUR, hour);
+    await p.put(KEY_REMINDER_MINUTE, minute);
+    await p.flush();
+  }
+
+  async setReminderId(reminderId: number): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_REMINDER_ID, reminderId);
+    await p.flush();
+  }
+}
