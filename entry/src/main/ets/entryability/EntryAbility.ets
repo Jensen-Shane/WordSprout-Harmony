@@ -1,13 +1,30 @@
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { AppServices } from '../AppServices';
+import {
+  getThemeMode,
+  initThemeSystem,
+  setSystemColorMode,
+} from '../theme/Theme';
 
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    try {
+      const mode = this.context.config.colorMode;
+      initThemeSystem(mode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+    } catch (err) {
+      initThemeSystem(false);
+    }
+  }
+
+  onConfigurationUpdate(newConfig: Configuration): void {
+    if (getThemeMode() === 'system') {
+      setSystemColorMode(newConfig.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+    }
   }
 
   onDestroy(): void {

@@ -6,16 +6,6 @@ import {
 } from '../model/Models';
 import { AppServices } from '../AppServices';
 import {
-  COLOR_AMBER,
-  COLOR_BORDER,
-  COLOR_DANGER,
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_PRIMARY_SOFT,
-  COLOR_SOFT,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   EmptyStateView,
   GhostButton,
   PageHeader,
@@ -24,9 +14,11 @@ import {
   showToast,
   widthOf,
 } from './Common';
+import { colorsFor } from '../theme/Theme';
 
 @Component
 export struct BooksView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop books: BookSummary[] = [];
   @Prop activeBookId: number = -1;
   @Prop @Watch('onRevisionChanged') revision: number = 0;
@@ -155,8 +147,8 @@ export struct BooksView {
       title: '删除词书',
       message: `确定删除《${book.title}》吗？\n将同时删除它的 List、词条和学习进度，无法恢复。`,
       buttons: [
-        { text: '取消', color: '#64746C' },
-        { text: '删除', color: '#B3261E' }
+        { text: '取消', color: colorsFor(this.themeKey).textSecondary },
+        { text: '删除', color: colorsFor(this.themeKey).danger }
       ]
     }).then((result: promptAction.ShowDialogSuccessResponse) => {
       if (result.index === 1) {
@@ -294,7 +286,7 @@ export struct BooksView {
         Text(`我的词书 · ${this.books.length}`)
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .width('100%')
           .padding({ left: 4, bottom: 8 })
       }
@@ -306,7 +298,7 @@ export struct BooksView {
                 Text(book.title)
                   .fontSize(17)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .layoutWeight(1)
@@ -314,8 +306,8 @@ export struct BooksView {
                   Text('当前新学')
                     .fontSize(11)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(COLOR_PRIMARY_DARK)
-                    .backgroundColor('#D5E8DC')
+                    .fontColor(colorsFor(this.themeKey).primaryDark)
+                    .backgroundColor(colorsFor(this.themeKey).badgeBg)
                     .borderRadius(8)
                     .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                     .margin({ left: 8 })
@@ -327,14 +319,14 @@ export struct BooksView {
               if (book.author !== null && book.author.length > 0) {
                 Text(book.author)
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .margin({ top: 4 })
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
               }
               Text(`${book.listCount} 个 List · ${book.entryCount} 条词条`)
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 6 })
 
               ProgressLine({
@@ -344,7 +336,7 @@ export struct BooksView {
                 .margin({ top: 10 })
               Text(`已学 ${book.learnedCount} / ${book.entryCount}`)
                 .fontSize(11)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 5 })
                 .width('100%')
 
@@ -384,11 +376,11 @@ export struct BooksView {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(this.selectedBookId === book.id ? '#E6F0EA' : COLOR_SOFT)
+            .backgroundColor(this.selectedBookId === book.id ? colorsFor(this.themeKey).selectedBg : colorsFor(this.themeKey).soft)
             .borderRadius(20)
             .border({
               width: 1.5,
-              color: this.selectedBookId === book.id ? COLOR_PRIMARY : COLOR_SOFT
+              color: this.selectedBookId === book.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
             })
             .alignItems(HorizontalAlign.Start)
           }, (book: BookSummary) => `${book.id}-${book.learnedCount}-${book.id === this.activeBookId ? 'a' : 'n'}`)
@@ -461,7 +453,7 @@ export struct BooksView {
         Text('‹ 全部词书')
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_PRIMARY)
+          .fontColor(colorsFor(this.themeKey).primary)
           .padding({ top: 4, bottom: 8, right: 8 })
           .onClick(() => {
             this.backToBooks();
@@ -471,13 +463,13 @@ export struct BooksView {
         Text(this.bookTitle())
           .fontSize(19)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .width('100%')
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(this.bookMeta())
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .width('100%')
           .margin({ top: 4 })
         Row() {
@@ -485,8 +477,8 @@ export struct BooksView {
             Text('当前新学词书')
               .fontSize(12)
               .fontWeight(FontWeight.Medium)
-              .fontColor(COLOR_PRIMARY_DARK)
-              .backgroundColor('#D5E8DC')
+              .fontColor(colorsFor(this.themeKey).primaryDark)
+              .backgroundColor(colorsFor(this.themeKey).badgeBg)
               .borderRadius(8)
               .padding({ left: 10, right: 10, top: 5, bottom: 5 })
           } else {
@@ -508,7 +500,7 @@ export struct BooksView {
           LoadingProgress()
             .width(28)
             .height(28)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
         }
         .layoutWeight(1)
         .width('100%')
@@ -522,20 +514,20 @@ export struct BooksView {
                   Text(list.title)
                     .fontSize(15)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(COLOR_TEXT)
+                    .fontColor(colorsFor(this.themeKey).text)
                     .maxLines(2)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .layoutWeight(1)
                   Text(`${list.learnedCount} / ${list.entryCount}`)
                     .fontSize(12)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ left: 8 })
                 }
                 .width('100%')
                 if (list.unit !== null && list.unit.length > 0) {
                   Text(list.unit)
                     .fontSize(11)
-                    .fontColor(COLOR_PRIMARY)
+                    .fontColor(colorsFor(this.themeKey).primary)
                     .margin({ top: 2 })
                     .width('100%')
                 }
@@ -547,11 +539,11 @@ export struct BooksView {
               }
               .width('100%')
               .padding({ left: 14, right: 14, top: 12, bottom: 12 })
-              .backgroundColor(this.selectedListId === list.id ? COLOR_PRIMARY_SOFT : COLOR_SOFT)
+              .backgroundColor(this.selectedListId === list.id ? colorsFor(this.themeKey).primarySoft : colorsFor(this.themeKey).soft)
               .borderRadius(16)
               .border({
                 width: 1.5,
-                color: this.selectedListId === list.id ? COLOR_PRIMARY : COLOR_SOFT
+                color: this.selectedListId === list.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
               })
               .alignItems(HorizontalAlign.Start)
               .onClick(() => {
@@ -579,7 +571,7 @@ export struct BooksView {
         Text(this.hasCurrentBook() ? `‹ ${this.bookTitle()}` : '‹ 返回 List')
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_PRIMARY)
+          .fontColor(colorsFor(this.themeKey).primary)
           .padding({ top: 4, bottom: 8, right: 8 })
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -591,26 +583,26 @@ export struct BooksView {
         Text(this.listTitle())
           .fontSize(19)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .width('100%')
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.listUnit().length > 0) {
           Text(this.listUnit())
             .fontSize(12)
-            .fontColor(COLOR_PRIMARY)
+            .fontColor(colorsFor(this.themeKey).primary)
             .width('100%')
             .margin({ top: 2 })
         }
         Text(this.listMeta())
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .width('100%')
           .margin({ top: 4, bottom: 10 })
       } else {
         Text('从列表中选择一个 List 查看词条')
           .fontSize(14)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 20 })
       }
 
@@ -619,7 +611,7 @@ export struct BooksView {
           LoadingProgress()
             .width(28)
             .height(28)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
         }
         .layoutWeight(1)
         .width('100%')
@@ -631,7 +623,7 @@ export struct BooksView {
               Row() {
                 Text(entry.no)
                   .fontSize(11)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .width(44)
                   .padding({ top: 2 })
                 Column() {
@@ -639,8 +631,8 @@ export struct BooksView {
                     if (entry.derivative) {
                       Text('派生')
                         .fontSize(10)
-                        .fontColor(COLOR_PRIMARY_DARK)
-                        .backgroundColor('#D5E8DC')
+                        .fontColor(colorsFor(this.themeKey).primaryDark)
+                        .backgroundColor(colorsFor(this.themeKey).badgeBg)
                         .borderRadius(6)
                         .padding({ left: 5, right: 5, top: 2, bottom: 2 })
                         .margin({ right: 6 })
@@ -648,7 +640,7 @@ export struct BooksView {
                     Text(entry.word)
                       .fontSize(16)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(COLOR_TEXT)
+                      .fontColor(colorsFor(this.themeKey).text)
                       .maxLines(1)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
                       .layoutWeight(1)
@@ -658,14 +650,14 @@ export struct BooksView {
                   if (entry.phonetic !== null && entry.phonetic.length > 0) {
                     Text(entry.phonetic)
                       .fontSize(12)
-                      .fontColor(COLOR_TEXT_SECONDARY)
+                      .fontColor(colorsFor(this.themeKey).textSecondary)
                       .margin({ top: 2 })
                       .width('100%')
                   }
                   Text(entry.meaning)
                     .fontSize(13)
                     .lineHeight(19)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .maxLines(2)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .margin({ top: 3 })
@@ -680,11 +672,11 @@ export struct BooksView {
 
                 Text(entry.starred ? '★' : '☆')
                   .fontSize(20)
-                  .fontColor(entry.starred ? '#D89B1F' : COLOR_TEXT_SECONDARY)
+                  .fontColor(entry.starred ? colorsFor(this.themeKey).star : colorsFor(this.themeKey).textSecondary)
                   .padding({ left: 2, right: 2, top: 6, bottom: 6 })
                 Text('▶')
                   .fontSize(12)
-                  .fontColor(COLOR_PRIMARY)
+                  .fontColor(colorsFor(this.themeKey).primary)
                   .padding({ left: 8, right: 4, top: 8, bottom: 8 })
                   .onClick(() => {
                     this.speak(entry.word);
@@ -692,7 +684,7 @@ export struct BooksView {
               }
               .width('100%')
               .padding({ left: 10, right: 8, top: 10, bottom: 10 })
-              .backgroundColor(COLOR_SOFT)
+              .backgroundColor(colorsFor(this.themeKey).soft)
               .borderRadius(14)
               .alignItems(VerticalAlign.Top)
             }, (entry: EntryDetail) => `${entry.id}-${entry.starred ? 's' : 'n'}-${entry.word}-${entry.meaning}`)
@@ -721,13 +713,13 @@ export struct BooksView {
                 Row() {
                   Text(this.entryNoText())
                     .fontSize(12)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                   Blank()
                   if (this.entryDerivative()) {
                     Text('派生词')
                       .fontSize(11)
-                      .fontColor(COLOR_PRIMARY_DARK)
-                      .backgroundColor('#D5E8DC')
+                      .fontColor(colorsFor(this.themeKey).primaryDark)
+                      .backgroundColor(colorsFor(this.themeKey).badgeBg)
                       .borderRadius(8)
                       .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                   }
@@ -738,14 +730,14 @@ export struct BooksView {
                 Text(this.entryWordText())
                   .fontSize(32)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .width('100%')
                   .margin({ top: 10 })
                   .textAlign(TextAlign.Center)
                 if (this.entryPhoneticText().length > 0) {
                   Text(this.entryPhoneticText())
                     .fontSize(14)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ top: 4 })
                     .textAlign(TextAlign.Center)
                     .width('100%')
@@ -773,13 +765,13 @@ export struct BooksView {
 
                 Text('词性及释义')
                   .fontSize(11)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .width('100%')
                   .margin({ top: 18 })
                 Text(this.entryMeaningText())
                   .fontSize(17)
                   .lineHeight(27)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .width('100%')
                   .margin({ top: 6 })
               }
@@ -816,17 +808,17 @@ export struct BooksView {
                 Text('编辑词条')
                   .fontSize(19)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .width('100%')
                 Text('单词')
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .width('100%')
                   .margin({ top: 14 })
                 TextInput({ text: this.editWord })
                   .height(46)
                   .fontSize(16)
-                  .backgroundColor(COLOR_SOFT)
+                  .backgroundColor(colorsFor(this.themeKey).soft)
                   .borderRadius(12)
                   .margin({ top: 6 })
                   .onChange((value: string) => {
@@ -834,13 +826,13 @@ export struct BooksView {
                   })
                 Text('音标（可留空）')
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .width('100%')
                   .margin({ top: 12 })
                 TextInput({ text: this.editPhonetic })
                   .height(46)
                   .fontSize(15)
-                  .backgroundColor(COLOR_SOFT)
+                  .backgroundColor(colorsFor(this.themeKey).soft)
                   .borderRadius(12)
                   .margin({ top: 6 })
                   .onChange((value: string) => {
@@ -848,13 +840,13 @@ export struct BooksView {
                   })
                 Text('词性及释义')
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .width('100%')
                   .margin({ top: 12 })
                 TextArea({ text: this.editMeaning })
                   .height(118)
                   .fontSize(15)
-                  .backgroundColor(COLOR_SOFT)
+                  .backgroundColor(colorsFor(this.themeKey).soft)
                   .borderRadius(12)
                   .margin({ top: 6 })
                   .onChange((value: string) => {
@@ -892,9 +884,9 @@ export struct BooksView {
         }
         .width('90%')
         .constraintSize({ maxWidth: 540 })
-        .backgroundColor(COLOR_SURFACE)
+        .backgroundColor(colorsFor(this.themeKey).surface)
         .borderRadius(24)
-        .shadow({ radius: 44, color: '#3D0F2E22', offsetX: 0, offsetY: 18 })
+        .shadow({ radius: 44, color: colorsFor(this.themeKey).dialogShadow, offsetX: 0, offsetY: 18 })
         .transition(
           TransitionEffect.opacity(0)
             .combine(TransitionEffect.scale({ x: 0.92, y: 0.92 }))
@@ -903,7 +895,7 @@ export struct BooksView {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#66000000')
+      .backgroundColor(colorsFor(this.themeKey).scrim)
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center)
       .transition(TransitionEffect.OPACITY.animation({ duration: 180, curve: Curve.EaseOut }))

@@ -21,19 +21,16 @@ import { ReminderService } from '../reminder/ReminderService';
 import { formatTimestamp } from '../study/DateUtil';
 import {
   AmbientBackdrop,
-  COLOR_BORDER,
-  COLOR_DANGER,
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_PRIMARY_SOFT,
-  COLOR_SOFT,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   GhostButton,
   PrimaryButton,
   showToast,
   widthOf,
 } from './Common';
+import {
+  applyThemePrefs,
+  colorsFor,
+  syncSystemColorMode,
+} from '../theme/Theme';
 import { TodayView } from './TodayView';
 import { StudyView } from './StudyView';
 import { BooksView } from './BooksView';
@@ -126,6 +123,7 @@ function backupStamp(): string {
 
 @Component
 struct SideNav {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop active: string = TAB_TODAY;
   onSwitch: (key: string) => void = () => {};
 
@@ -150,17 +148,17 @@ struct SideNav {
     Row({ space: 10 }) {
       SymbolGlyph(this.symbolOf(tab.key, this.active === tab.key))
         .fontSize(21)
-        .fontColor([this.active === tab.key ? COLOR_PRIMARY_DARK : COLOR_TEXT_SECONDARY])
+        .fontColor([this.active === tab.key ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).textSecondary])
         .width(28)
         .height(28)
       Text(tab.label)
         .fontSize(14)
         .fontWeight(this.active === tab.key ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(this.active === tab.key ? COLOR_PRIMARY_DARK : COLOR_TEXT)
+        .fontColor(this.active === tab.key ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).text)
     }
     .width('100%')
     .padding({ left: 12, right: 12, top: 10, bottom: 10 })
-    .backgroundColor(this.active === tab.key ? COLOR_PRIMARY_SOFT : '#00000000')
+    .backgroundColor(this.active === tab.key ? colorsFor(this.themeKey).primarySoft : '#00000000')
     .borderRadius(16)
     .alignItems(VerticalAlign.Center)
     .animation({ duration: 200, curve: Curve.EaseOut })
@@ -183,6 +181,7 @@ struct SideNav {
 @Entry
 @Component
 struct Index {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @State ready: boolean = false;
   @State initError: string = '';
   @State tab: string = TAB_TODAY;
@@ -211,6 +210,9 @@ struct Index {
       const ctx = getContext(this) as common.UIAbilityContext;
       await AppServices.db.init(ctx);
       await AppServices.prefs.init(ctx);
+      const pref = await AppServices.prefs.load();
+      applyThemePrefs(pref.themePalette, pref.themeMode);
+      syncSystemColorMode(ctx);
       await this.reloadState();
       this.ready = true;
       try {
@@ -609,15 +611,15 @@ struct Index {
 
   private makeTabBar(label: string, normalRes: Resource, selectedRes: Resource): BottomTabBarStyle {
     const normal = new SymbolGlyphModifier(normalRes);
-    normal.fontColor([COLOR_TEXT_SECONDARY]);
+    normal.fontColor([colorsFor(this.themeKey).textSecondary]);
     normal.fontSize(22);
     const selected = new SymbolGlyphModifier(selectedRes);
-    selected.fontColor([COLOR_PRIMARY_DARK]);
+    selected.fontColor([colorsFor(this.themeKey).primaryDark]);
     selected.fontSize(22);
     return new BottomTabBarStyle({ normal: normal, selected: selected }, label)
       .labelStyle({
-        selectedColor: COLOR_PRIMARY_DARK,
-        unselectedColor: COLOR_TEXT_SECONDARY,
+        selectedColor: colorsFor(this.themeKey).primaryDark,
+        unselectedColor: colorsFor(this.themeKey).textSecondary,
         font: { size: 10, weight: FontWeight.Medium }
       });
   }
@@ -715,11 +717,11 @@ struct Index {
           LoadingProgress()
             .width(34)
             .height(34)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
           Text(this.dialogTitle)
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor(colorsFor(this.themeKey).text)
             .margin({ top: 14 })
         } else {
           Scroll() {
@@ -727,13 +729,13 @@ struct Index {
               Text(this.dialogTitle)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(this.dialogDanger && this.dialogKind !== 'info' ? COLOR_DANGER : COLOR_TEXT)
+                .fontColor(this.dialogDanger && this.dialogKind !== 'info' ? colorsFor(this.themeKey).danger : colorsFor(this.themeKey).text)
                 .width('100%')
               if (this.dialogMessage.length > 0) {
                 Text(this.dialogMessage)
                   .fontSize(14)
                   .lineHeight(22)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .margin({ top: 10 })
                   .width('100%')
               }
@@ -741,8 +743,8 @@ struct Index {
                 Text(this.dialogDetail)
                   .fontSize(12)
                   .lineHeight(19)
-                  .fontColor(COLOR_TEXT_SECONDARY)
-                  .backgroundColor(COLOR_SOFT)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
+                  .backgroundColor(colorsFor(this.themeKey).soft)
                   .borderRadius(12)
                   .padding(12)
                   .margin({ top: 12 })
@@ -754,12 +756,12 @@ struct Index {
                     Text(line)
                       .fontSize(11)
                       .lineHeight(17)
-                      .fontColor(COLOR_DANGER)
+                      .fontColor(colorsFor(this.themeKey).danger)
                       .width('100%')
                   }, (line: string, idx: number) => `${idx}-${line}`)
                 }
                 .width('100%')
-                .backgroundColor('#FDF3F1')
+                .backgroundColor(colorsFor(this.themeKey).dangerPanelBg)
                 .borderRadius(12)
                 .padding(10)
                 .margin({ top: 10 })
@@ -809,10 +811,10 @@ struct Index {
       .width('88%')
       .constraintSize({ maxWidth: 560 })
       .padding(22)
-      .backgroundColor('#FCFFFFFF')
+      .backgroundColor(colorsFor(this.themeKey).surfaceGlass)
       .borderRadius(24)
-      .border({ width: 1, color: '#CCFFFFFF' })
-      .shadow({ radius: 44, color: '#3D0F2E22', offsetX: 0, offsetY: 18 })
+      .border({ width: 1, color: colorsFor(this.themeKey).glassBorder })
+      .shadow({ radius: 44, color: colorsFor(this.themeKey).dialogShadow, offsetX: 0, offsetY: 18 })
       .transition(
         TransitionEffect.opacity(0)
           .combine(TransitionEffect.scale({ x: 0.9, y: 0.9 }))
@@ -822,7 +824,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#66000000')
+    .backgroundColor(colorsFor(this.themeKey).scrim)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .transition(TransitionEffect.OPACITY.animation({ duration: 180, curve: Curve.EaseOut }))
@@ -837,21 +839,21 @@ struct Index {
           Text('芽')
             .fontSize(30)
             .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_PRIMARY_DARK)
+            .fontColor(colorsFor(this.themeKey).primaryDark)
             .width(72)
             .height(72)
             .textAlign(TextAlign.Center)
-            .linearGradient({ angle: 140, colors: [['#D7EBDF', 0.0], ['#BEDFCC', 1.0]] })
+            .linearGradient({ angle: 140, colors: [[colorsFor(this.themeKey).brandGrad1, 0.0], [colorsFor(this.themeKey).brandGrad2, 1.0]] })
             .borderRadius(24)
-            .shadow({ radius: 30, color: '#4D7BC7A5', offsetX: 0, offsetY: 10 })
+            .shadow({ radius: 30, color: colorsFor(this.themeKey).brandShadow, offsetX: 0, offsetY: 10 })
           LoadingProgress()
             .width(30)
             .height(30)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
             .margin({ top: 18 })
           Text('正在准备词芽…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 10 })
         }
         .width('100%')
@@ -862,11 +864,11 @@ struct Index {
           Text('初始化失败')
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_TEXT)
+            .fontColor(colorsFor(this.themeKey).text)
           Text(this.initError)
             .fontSize(13)
             .lineHeight(21)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .textAlign(TextAlign.Center)
             .margin({ top: 10 })
         }
@@ -892,17 +894,17 @@ struct Index {
               Text('芽')
                 .fontSize(18)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(COLOR_PRIMARY_DARK)
+                .fontColor(colorsFor(this.themeKey).primaryDark)
                 .width(36)
                 .height(36)
                 .textAlign(TextAlign.Center)
-                .backgroundColor(COLOR_PRIMARY_SOFT)
+                .backgroundColor(colorsFor(this.themeKey).primarySoft)
                 .borderRadius(12)
-                .shadow({ radius: 12, color: '#337BC7A5', offsetX: 0, offsetY: 4 })
+                .shadow({ radius: 12, color: colorsFor(this.themeKey).brandShadowSoft, offsetX: 0, offsetY: 4 })
               Text('词芽')
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(COLOR_TEXT)
+                .fontColor(colorsFor(this.themeKey).text)
             }
             .width('100%')
             .padding({ left: 16, right: 16, top: 22, bottom: 22 })
@@ -921,8 +923,8 @@ struct Index {
           }
           .width(this.navWidth())
           .height('100%')
-          .backgroundColor('#CCF8FBF6')
-          .border({ width: { right: 1 }, color: COLOR_BORDER })
+          .backgroundColor(colorsFor(this.themeKey).railBg)
+          .border({ width: { right: 1 }, color: colorsFor(this.themeKey).border })
 
           Column() {
             this.MainContent(this.tab)
@@ -971,8 +973,8 @@ struct Index {
         .barFloatingStyle({
           barBottomMargin: 16,
           adaptToHandedness: true,
-          lightColor: '#40B9E6D2',
-          gradientMask: { maskColor: '#CCF4F8F2', maskHeight: 112 },
+          lightColor: colorsFor(this.themeKey).tabLight,
+          gradientMask: { maskColor: colorsFor(this.themeKey).tabMask, maskHeight: 112 },
           systemMaterialEffect: {
             materialType: hdsMaterial.MaterialType.ADAPTIVE,
             materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE

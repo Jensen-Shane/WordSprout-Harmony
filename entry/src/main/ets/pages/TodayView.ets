@@ -27,18 +27,13 @@ import {
 } from '../study/DateUtil';
 import {
   ChipButton,
-  COLOR_BORDER,
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_SOFT,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   EmptyStateView,
   PageHeader,
   PrimaryButton,
   ProgressLine,
   widthOf,
 } from './Common';
+import { colorsFor } from '../theme/Theme';
 
 function formatMonthDay(epochDay: number): string {
   return `${monthOfEpochDay(epochDay)}月${dayOfMonthOfEpochDay(epochDay)}日`;
@@ -57,6 +52,7 @@ function todayHeaderText(): string {
 
 @Component
 export struct TodayView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop books: BookSummary[] = [];
   @Prop activeBookId: number = -1;
   @Prop reviewMode: string = MODE_FLIP;
@@ -207,12 +203,12 @@ export struct TodayView {
         Text('今日新学')
           .fontSize(16)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         Blank()
         if (this.activeBookTitle().length > 0) {
           Text(this.activeBookTitle())
             .fontSize(12)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ left: 12 })
@@ -227,11 +223,11 @@ export struct TodayView {
         Text('这本词书的新词已全部学完')
           .fontSize(18)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         Text('到期复习照常进行；也可以在「词书」导入新的词书继续学习。')
           .fontSize(13)
           .lineHeight(20)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 8 })
       } else if (this.getPlan().newTask !== null) {
         this.NewTaskBlock(this.getPlan().newTask as NewTask)
@@ -240,16 +236,16 @@ export struct TodayView {
       } else {
         Text('暂无新学内容')
           .fontSize(16)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
       }
 
       Divider()
-        .color(COLOR_BORDER)
+        .color(colorsFor(this.themeKey).border)
         .margin({ top: 18, bottom: 14 })
 
       Text('每日新学')
         .fontSize(12)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
       Row({ space: 8 }) {
         ChipButton({
           label: dailyListsLabel(0.5),
@@ -278,18 +274,18 @@ export struct TodayView {
       Row() {
         Text('目标日期')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
         Text(this.getPlan().targetEpochDay !== null ?
           formatFullChineseDate(this.getPlan().targetEpochDay as number) : '未设置')
           .fontSize(14)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .margin({ left: 10 })
         Blank()
         if (this.getPlan().activeBookId !== null) {
           if (this.getPlan().targetEpochDay !== null) {
             Text('清除')
               .fontSize(13)
-              .fontColor(COLOR_TEXT_SECONDARY)
+              .fontColor(colorsFor(this.themeKey).textSecondary)
               .padding({ left: 10, right: 10, top: 8, bottom: 8 })
               .onClick(() => {
                 this.clearTargetDate();
@@ -298,7 +294,7 @@ export struct TodayView {
           Text(this.getPlan().targetEpochDay === null ? '设置' : '修改')
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_PRIMARY)
+            .fontColor(colorsFor(this.themeKey).primary)
             .padding({ left: 10, right: 4, top: 8, bottom: 8 })
             .onClick(() => {
               this.openTargetPicker();
@@ -313,20 +309,20 @@ export struct TodayView {
         Text(this.estimateText())
           .fontSize(12)
           .lineHeight(18)
-          .fontColor(this.estimateLate() ? '#B3261E' : COLOR_TEXT_SECONDARY)
+          .fontColor(this.estimateLate() ? colorsFor(this.themeKey).danger : colorsFor(this.themeKey).textSecondary)
           .margin({ top: 2 })
       } else if (this.getPlan().bookFinished) {
         Text('这本词书的新词已全部学完，无需再安排新学计划。')
           .fontSize(12)
           .lineHeight(18)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 2 })
       }
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding(22)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(24)
   }
 
@@ -363,7 +359,7 @@ export struct TodayView {
       Text(task.listTitle)
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .layoutWeight(1)
@@ -371,8 +367,8 @@ export struct TodayView {
         Text(task.chunkLabel)
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_PRIMARY_DARK)
-          .backgroundColor('#D5E8DC')
+          .fontColor(colorsFor(this.themeKey).primaryDark)
+          .backgroundColor(colorsFor(this.themeKey).badgeBg)
           .borderRadius(8)
           .padding({ left: 8, right: 8, top: 4, bottom: 4 })
           .margin({ left: 8 })
@@ -383,12 +379,12 @@ export struct TodayView {
     if (task.unit !== null && task.unit.length > 0) {
       Text(task.unit)
         .fontSize(12)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
         .margin({ top: 2 })
     }
     Text(`剩余 ${task.remainingCount} 词 · 本段共 ${task.totalCount} 词`)
       .fontSize(15)
-      .fontColor(COLOR_TEXT)
+      .fontColor(colorsFor(this.themeKey).text)
       .margin({ top: 10 })
     ProgressLine({
       ratio: task.totalCount > 0 ? task.learnedCount / task.totalCount : 0,
@@ -397,13 +393,13 @@ export struct TodayView {
       .margin({ top: 10 })
     Text(`已学 ${task.learnedCount} / ${task.totalCount}`)
       .fontSize(12)
-      .fontColor(COLOR_TEXT_SECONDARY)
+      .fontColor(colorsFor(this.themeKey).textSecondary)
       .margin({ top: 6 })
     if (task.extraUnlockAfterCurrent > 0 && task.nextChunkTitle !== null) {
       Text(`完成本段后，今天还可继续：${task.nextChunkTitle}`)
         .fontSize(12)
         .lineHeight(18)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
         .margin({ top: 6 })
     }
     PrimaryButton({
@@ -422,22 +418,22 @@ export struct TodayView {
     Text('今日新学已完成')
       .fontSize(20)
       .fontWeight(FontWeight.Bold)
-      .fontColor(COLOR_TEXT)
+      .fontColor(colorsFor(this.themeKey).text)
     Text(this.lockedNextTitle(locked))
       .fontSize(15)
       .lineHeight(23)
-      .fontColor(COLOR_TEXT)
+      .fontColor(colorsFor(this.themeKey).text)
       .margin({ top: 8 })
     if (locked.unit !== null && locked.unit.length > 0) {
       Text(locked.unit)
         .fontSize(12)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
         .margin({ top: 4 })
     }
     Text('今日额度已用完，保持节奏即可；到期复习照常进行。')
       .fontSize(13)
       .lineHeight(20)
-      .fontColor(COLOR_TEXT_SECONDARY)
+      .fontColor(colorsFor(this.themeKey).textSecondary)
       .margin({ top: 8 })
   }
 
@@ -455,17 +451,17 @@ export struct TodayView {
       Text('今日复习')
         .fontSize(16)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .width('100%')
       Row() {
         Text(this.getPlan().dueCount.toString())
           .fontSize(40)
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.getPlan().dueCount > 0 ? COLOR_PRIMARY : COLOR_TEXT_SECONDARY)
+          .fontColor(this.getPlan().dueCount > 0 ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).textSecondary)
         Text(this.getPlan().dueCount > 0 ? '个词到期' : '暂无到期')
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ left: 8, bottom: 9 })
       }
       .alignItems(VerticalAlign.Bottom)
@@ -473,13 +469,13 @@ export struct TodayView {
       Text('到期复习不设上限，今天没做完会一直顺延。')
         .fontSize(12)
         .lineHeight(18)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .margin({ top: 6 })
         .width('100%')
 
       Text('复习方式')
         .fontSize(12)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
         .margin({ top: 18 })
       Row({ space: 8 }) {
@@ -510,7 +506,7 @@ export struct TodayView {
       Text(this.reviewModeHint())
         .fontSize(12)
         .lineHeight(18)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
         .margin({ top: 8 })
 
@@ -528,14 +524,14 @@ export struct TodayView {
       Text(`今日已新学 ${this.getPlan().newDoneToday} 词 · 复习覆盖所有词书`)
         .fontSize(12)
         .lineHeight(18)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
         .margin({ top: 12 })
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding(22)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(24)
   }
 
@@ -564,10 +560,10 @@ export struct TodayView {
           LoadingProgress()
             .width(36)
             .height(36)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
           Text('正在准备今日计划…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 10 })
         }
         .width('100%')
@@ -580,7 +576,7 @@ export struct TodayView {
             Row({ space: 8 }) {
               Text('新学词书')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ right: 4 })
               ForEach(this.books, (book: BookSummary) => {
                 ChipButton({

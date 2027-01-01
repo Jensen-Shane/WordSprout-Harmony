@@ -13,22 +13,12 @@ import {
   yearOfEpochDay,
 } from '../study/DateUtil';
 import {
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_SOFT,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   EmptyStateView,
   PageHeader,
   ProgressLine,
   widthOf,
 } from './Common';
-
-const ALPHA_30: string = '#4D2F6B55';
-const ALPHA_52: string = '#852F6B55';
-const ALPHA_72: string = '#B82F6B55';
-const ALPHA_FULL: string = '#2F6B55';
-const CELL_EMPTY: string = '#E7EEE9';
+import { colorsFor } from '../theme/Theme';
 
 function dayIntOfEpochDay(epochDay: number): number {
   return yearOfEpochDay(epochDay) * 10000 + monthOfEpochDay(epochDay) * 100 + dayOfMonthOfEpochDay(epochDay);
@@ -44,6 +34,7 @@ function shortMonthDay(epochDay: number): string {
 
 @Component
 export struct StatsView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop @Watch('onRevisionChanged') revision: number = 0;
   @Prop books: BookSummary[] = [];
   @Prop bottomInset: number = 0;
@@ -196,18 +187,18 @@ export struct StatsView {
       return '#00000000';
     }
     if (count <= 0) {
-      return CELL_EMPTY;
+      return colorsFor(this.themeKey).heatEmpty;
     }
     if (count < 25) {
-      return ALPHA_30;
+      return colorsFor(this.themeKey).heat1;
     }
     if (count < 50) {
-      return ALPHA_52;
+      return colorsFor(this.themeKey).heat2;
     }
     if (count < 100) {
-      return ALPHA_72;
+      return colorsFor(this.themeKey).heat3;
     }
-    return ALPHA_FULL;
+    return colorsFor(this.themeKey).heat4;
   }
 
   private barHeight(count: number, max: number): number {
@@ -219,9 +210,9 @@ export struct StatsView {
 
   private barColor(index: number, count: number): string {
     if (count <= 0) {
-      return '#DCE6DF';
+      return colorsFor(this.themeKey).barEmpty;
     }
-    return index === 0 ? COLOR_PRIMARY : '#942F6B55';
+    return index === 0 ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).barOther;
   }
 
   private recentDayLabel(epochDay: number): string {
@@ -239,17 +230,17 @@ export struct StatsView {
     Column() {
       Text(title)
         .fontSize(12)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
       Text(value)
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .margin({ top: 4 })
         .width('100%')
       Text(sub)
         .fontSize(11)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .margin({ top: 2 })
@@ -257,7 +248,7 @@ export struct StatsView {
     }
     .layoutWeight(1)
     .padding({ left: 14, right: 14, top: 14, bottom: 14 })
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(20)
     .alignItems(HorizontalAlign.Start)
   }
@@ -269,17 +260,17 @@ export struct StatsView {
         Text('打卡日历')
           .fontSize(16)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         Blank()
         Text('最近 16 周')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
       }
       .width('100%')
       Text('按每天新学 + 复习的总词次着色，颜色越深代表当天完成越多；描边格子是今天。')
         .fontSize(11)
         .lineHeight(17)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .margin({ top: 4 })
         .width('100%')
 
@@ -288,7 +279,7 @@ export struct StatsView {
           ForEach(['一', '二', '三', '四', '五', '六', '日'], (label: string) => {
             Text(label)
               .fontSize(9)
-              .fontColor(COLOR_TEXT_SECONDARY)
+              .fontColor(colorsFor(this.themeKey).textSecondary)
               .height(this.cellSize)
               .width(14)
               .textAlign(TextAlign.Center)
@@ -301,7 +292,7 @@ export struct StatsView {
             ForEach(this.buildWeeks(this.todayEpoch), (week: number[], wi: number) => {
               Text(this.monthLabels(this.buildWeeks(this.todayEpoch))[wi])
                 .fontSize(9)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .height(14)
                 .width(this.cellSize)
                 .textAlign(TextAlign.Start)
@@ -321,7 +312,7 @@ export struct StatsView {
                     .borderRadius(Math.min(5, this.cellSize / 3))
                     .border({
                       width: epochDay === this.todayEpoch ? 1.5 : 0,
-                      color: COLOR_PRIMARY
+                      color: colorsFor(this.themeKey).primary
                     })
                 }, (epochDay: number) => `${epochDay}`)
               }
@@ -338,21 +329,21 @@ export struct StatsView {
         Row() {
           Text('少')
             .fontSize(10)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
           Row({ space: 4 }) {
-            Row().width(12).height(12).backgroundColor(ALPHA_30).borderRadius(3)
-            Row().width(12).height(12).backgroundColor(ALPHA_52).borderRadius(3)
-            Row().width(12).height(12).backgroundColor(ALPHA_72).borderRadius(3)
-            Row().width(12).height(12).backgroundColor(ALPHA_FULL).borderRadius(3)
+            Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat1).borderRadius(3)
+            Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat2).borderRadius(3)
+            Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat3).borderRadius(3)
+            Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat4).borderRadius(3)
           }
           .margin({ left: 6, right: 6 })
           Text('多')
             .fontSize(10)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
           Blank()
           Text(`累计打卡 ${this.activeDays()} 天 · 连续 ${this.streakDays(this.dailyMap())} 天`)
             .fontSize(11)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
         }
         .width('100%')
         .margin({ top: 14 })
@@ -362,22 +353,22 @@ export struct StatsView {
           Row() {
             Text('少')
               .fontSize(10)
-              .fontColor(COLOR_TEXT_SECONDARY)
+              .fontColor(colorsFor(this.themeKey).textSecondary)
             Row({ space: 4 }) {
-              Row().width(12).height(12).backgroundColor(ALPHA_30).borderRadius(3)
-              Row().width(12).height(12).backgroundColor(ALPHA_52).borderRadius(3)
-              Row().width(12).height(12).backgroundColor(ALPHA_72).borderRadius(3)
-              Row().width(12).height(12).backgroundColor(ALPHA_FULL).borderRadius(3)
+              Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat1).borderRadius(3)
+              Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat2).borderRadius(3)
+              Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat3).borderRadius(3)
+              Row().width(12).height(12).backgroundColor(colorsFor(this.themeKey).heat4).borderRadius(3)
             }
             .margin({ left: 6, right: 6 })
             Text('多')
               .fontSize(10)
-              .fontColor(COLOR_TEXT_SECONDARY)
+              .fontColor(colorsFor(this.themeKey).textSecondary)
           }
           .alignItems(VerticalAlign.Center)
           Text(`累计打卡 ${this.activeDays()} 天 · 连续 ${this.streakDays(this.dailyMap())} 天`)
             .fontSize(11)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 6 })
         }
         .width('100%')
@@ -387,7 +378,7 @@ export struct StatsView {
     }
     .width('100%')
     .padding(18)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(22)
     .alignItems(HorizontalAlign.Start)
   }
@@ -399,12 +390,12 @@ export struct StatsView {
         Text('词书进度')
           .fontSize(16)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .width('100%')
         Text('已学词条 / 总词条；新学过的词计入已学，复习不会重复计数。')
           .fontSize(11)
           .lineHeight(17)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 4 })
           .width('100%')
         Column({ space: 14 }) {
@@ -413,13 +404,13 @@ export struct StatsView {
               Row() {
                 Text(book.title)
                   .fontSize(13)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor(colorsFor(this.themeKey).text)
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .layoutWeight(1)
                 Text(`${book.learnedCount} / ${book.entryCount}`)
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
+                  .fontColor(colorsFor(this.themeKey).textSecondary)
                   .margin({ left: 10 })
               }
               .width('100%')
@@ -437,7 +428,7 @@ export struct StatsView {
       }
       .width('100%')
       .padding(18)
-      .backgroundColor(COLOR_SOFT)
+      .backgroundColor(colorsFor(this.themeKey).soft)
       .borderRadius(22)
       .alignItems(HorizontalAlign.Start)
     }
@@ -449,12 +440,12 @@ export struct StatsView {
       Text('未来 7 天到期')
         .fontSize(16)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .width('100%')
       Text('含今天已逾期未复习的词，到期日按本地日期 0 点计算。')
         .fontSize(11)
         .lineHeight(17)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .margin({ top: 4 })
         .width('100%')
 
@@ -463,7 +454,7 @@ export struct StatsView {
           Column() {
             Text(this.forecastCounts()[offset].toString())
               .fontSize(12)
-              .fontColor(this.forecastCounts()[offset] > 0 ? COLOR_TEXT : COLOR_TEXT_SECONDARY)
+              .fontColor(this.forecastCounts()[offset] > 0 ? colorsFor(this.themeKey).text : colorsFor(this.themeKey).textSecondary)
             Row()
               .width(this.wide ? 26 : 22)
               .height(this.barHeight(this.forecastCounts()[offset], this.maxOf(this.forecastCounts())))
@@ -473,11 +464,11 @@ export struct StatsView {
             Text(offset === 0 ? '今天' : weekdayLabel(this.todayEpoch + offset))
               .fontSize(11)
               .fontWeight(offset === 0 ? FontWeight.Bold : FontWeight.Regular)
-              .fontColor(offset === 0 ? COLOR_PRIMARY : COLOR_TEXT)
+              .fontColor(offset === 0 ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).text)
               .margin({ top: 8 })
             Text(shortMonthDay(this.todayEpoch + offset))
               .fontSize(10)
-              .fontColor(COLOR_TEXT_SECONDARY)
+              .fontColor(colorsFor(this.themeKey).textSecondary)
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Center)
@@ -491,14 +482,14 @@ export struct StatsView {
       if (this.maxOf(this.forecastCounts()) === 0) {
         Text('未来 7 天暂无到期安排')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 8 })
           .width('100%')
       }
     }
     .width('100%')
     .padding(18)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(22)
     .alignItems(HorizontalAlign.Start)
   }
@@ -509,30 +500,30 @@ export struct StatsView {
       Text('最近 7 天')
         .fontSize(16)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .width('100%')
       Column() {
         ForEach([6, 5, 4, 3, 2, 1, 0], (back: number) => {
           Row() {
             Text(this.recentDayLabel(this.todayEpoch - back))
               .fontSize(12)
-              .fontColor(back === 0 ? COLOR_PRIMARY : COLOR_TEXT_SECONDARY)
+              .fontColor(back === 0 ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).textSecondary)
               .width(86)
               .maxLines(1)
             Text(`${this.countOn(this.dailyMap(), this.todayEpoch - back)} 次`)
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
-              .fontColor(COLOR_TEXT)
+              .fontColor(colorsFor(this.themeKey).text)
               .width(52)
             if (this.countOn(this.dailyMap(), this.todayEpoch - back) <= 0) {
               Text('未学习')
                 .fontSize(11)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .layoutWeight(1)
             } else {
               Text(this.recentDetail(this.dailyMap(), this.todayEpoch - back))
                 .fontSize(11)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .layoutWeight(1)
@@ -548,7 +539,7 @@ export struct StatsView {
     }
     .width('100%')
     .padding(18)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(22)
     .alignItems(HorizontalAlign.Start)
   }
@@ -578,7 +569,7 @@ export struct StatsView {
           LoadingProgress()
             .width(30)
             .height(30)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
         }
         .layoutWeight(1)
         .width('100%')

@@ -1,5 +1,11 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
+import {
+  DEFAULT_THEME_MODE,
+  DEFAULT_THEME_PALETTE,
+  isValidThemeMode,
+  isValidThemePalette,
+} from '../theme/Theme';
 
 export interface PrefsSnapshot {
   activeBookId: number;
@@ -8,6 +14,8 @@ export interface PrefsSnapshot {
   reminderHour: number;
   reminderMinute: number;
   reminderId: number;
+  themePalette: string;
+  themeMode: string;
 }
 
 const STORE_NAME: string = 'wordsprout_prefs';
@@ -17,6 +25,8 @@ const KEY_REMINDER_ENABLED: string = 'reminder_enabled';
 const KEY_REMINDER_HOUR: string = 'reminder_hour';
 const KEY_REMINDER_MINUTE: string = 'reminder_minute';
 const KEY_REMINDER_ID: string = 'reminder_id';
+const KEY_THEME_PALETTE: string = 'theme_palette';
+const KEY_THEME_MODE: string = 'theme_mode';
 
 export class AppPrefs {
   private prefs: preferences.Preferences | null = null;
@@ -43,10 +53,16 @@ export class AppPrefs {
     const hourRaw = await p.get(KEY_REMINDER_HOUR, 20);
     const minuteRaw = await p.get(KEY_REMINDER_MINUTE, 0);
     const reminderIdRaw = await p.get(KEY_REMINDER_ID, 0);
+    const paletteRaw = await p.get(KEY_THEME_PALETTE, DEFAULT_THEME_PALETTE);
+    const themeModeRaw = await p.get(KEY_THEME_MODE, DEFAULT_THEME_MODE);
     const mode = typeof modeRaw === 'string' && (modeRaw === 'FLIP' || modeRaw === 'CHOICE' || modeRaw === 'SPELL')
       ? modeRaw : 'FLIP';
     const hour = typeof hourRaw === 'number' ? Math.min(23, Math.max(0, Math.round(hourRaw))) : 20;
     const minute = typeof minuteRaw === 'number' ? Math.min(59, Math.max(0, Math.round(minuteRaw))) : 0;
+    const themePalette = typeof paletteRaw === 'string' && isValidThemePalette(paletteRaw)
+      ? paletteRaw : DEFAULT_THEME_PALETTE;
+    const themeMode = typeof themeModeRaw === 'string' && isValidThemeMode(themeModeRaw)
+      ? themeModeRaw : DEFAULT_THEME_MODE;
     return {
       activeBookId: typeof activeRaw === 'number' ? activeRaw : -1,
       reviewMode: mode,
@@ -54,6 +70,8 @@ export class AppPrefs {
       reminderHour: hour,
       reminderMinute: minute,
       reminderId: typeof reminderIdRaw === 'number' ? reminderIdRaw : 0,
+      themePalette: themePalette,
+      themeMode: themeMode,
     };
   }
 
@@ -85,6 +103,18 @@ export class AppPrefs {
   async setReminderId(reminderId: number): Promise<void> {
     const p = this.requirePrefs();
     await p.put(KEY_REMINDER_ID, reminderId);
+    await p.flush();
+  }
+
+  async setThemePalette(palette: string): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_THEME_PALETTE, isValidThemePalette(palette) ? palette : DEFAULT_THEME_PALETTE);
+    await p.flush();
+  }
+
+  async setThemeMode(mode: string): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_THEME_MODE, isValidThemeMode(mode) ? mode : DEFAULT_THEME_MODE);
     await p.flush();
   }
 }

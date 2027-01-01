@@ -28,24 +28,13 @@ import {
 } from '../study/Planner';
 import { AppServices } from '../AppServices';
 import {
-  COLOR_AMBER,
-  COLOR_AMBER_SOFT,
-  COLOR_BORDER,
-  COLOR_DANGER,
-  COLOR_DANGER_SOFT,
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_PRIMARY_SOFT,
-  COLOR_SOFT,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   GhostButton,
   PrimaryButton,
   ProgressLine,
   showToast,
   widthOf,
 } from './Common';
+import { colorsFor } from '../theme/Theme';
 
 function normalizeSpelling(raw: string): string {
   return raw.trim().split('\u2019').join('\'').replace(/\s+/g, ' ').toLowerCase();
@@ -114,6 +103,7 @@ function ratingHint(rating: number): string {
 
 @Component
 struct SpeakButton {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop word: string = '';
   onSpeak: (word: string) => void = () => {};
 
@@ -121,14 +111,14 @@ struct SpeakButton {
     Row({ space: 5 }) {
       Text('▶')
         .fontSize(10)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
       Text('朗读')
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
     }
     .padding({ left: 14, right: 14, top: 7, bottom: 7 })
-    .backgroundColor('#E2EFE7')
+    .backgroundColor(colorsFor(this.themeKey).speakBg)
     .borderRadius(16)
     .onClick(() => {
       this.onSpeak(this.word);
@@ -138,6 +128,7 @@ struct SpeakButton {
 
 @Component
 export struct StudyView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop kind: string = KIND_NEW;
   @Prop reviewMode: string = MODE_FLIP;
   onExit: () => void = () => {};
@@ -677,41 +668,41 @@ export struct StudyView {
 
   private optionBg(idx: number, answerIndex: number, answer: CardAnswer | null): string {
     if (answer === null) {
-      return COLOR_SURFACE;
+      return colorsFor(this.themeKey).surface;
     }
     if (idx === answerIndex) {
-      return COLOR_PRIMARY_SOFT;
+      return colorsFor(this.themeKey).primarySoft;
     }
     if (idx === answer.chosenIndex) {
-      return COLOR_DANGER_SOFT;
+      return colorsFor(this.themeKey).dangerSoft;
     }
-    return COLOR_SURFACE;
+    return colorsFor(this.themeKey).surface;
   }
 
   private optionBorder(idx: number, answerIndex: number, answer: CardAnswer | null): string {
     if (answer === null) {
-      return COLOR_BORDER;
+      return colorsFor(this.themeKey).border;
     }
     if (idx === answerIndex) {
-      return COLOR_PRIMARY;
+      return colorsFor(this.themeKey).primary;
     }
     if (idx === answer.chosenIndex) {
-      return COLOR_DANGER;
+      return colorsFor(this.themeKey).danger;
     }
-    return COLOR_BORDER;
+    return colorsFor(this.themeKey).border;
   }
 
   private optionColor(idx: number, answerIndex: number, answer: CardAnswer | null): string {
     if (answer === null) {
-      return COLOR_TEXT;
+      return colorsFor(this.themeKey).text;
     }
     if (idx === answerIndex) {
-      return COLOR_PRIMARY_DARK;
+      return colorsFor(this.themeKey).primaryDark;
     }
     if (idx === answer.chosenIndex) {
-      return COLOR_DANGER;
+      return colorsFor(this.themeKey).danger;
     }
-    return COLOR_TEXT_SECONDARY;
+    return colorsFor(this.themeKey).textSecondary;
   }
 
   @Builder
@@ -720,7 +711,7 @@ export struct StudyView {
       Text('‹ 退出')
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
         .padding({ left: 4, right: 10, top: 8, bottom: 8 })
         .onClick(() => {
           this.goBack();
@@ -729,12 +720,12 @@ export struct StudyView {
         Text(this.curSession().title)
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(this.curSession().subtitle)
           .fontSize(11)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 2 })
@@ -746,11 +737,11 @@ export struct StudyView {
       if (!this.curFinished()) {
         Text(`${this.curSession().answers.size} / ${this.curSession().cards.length}`)
           .fontSize(13)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ left: 8 })
         Text(this.curItem().starred ? '★' : '☆')
           .fontSize(24)
-          .fontColor(this.curItem().starred ? '#D89B1F' : COLOR_TEXT_SECONDARY)
+          .fontColor(this.curItem().starred ? colorsFor(this.themeKey).star : colorsFor(this.themeKey).textSecondary)
           .padding({ left: 8, right: 4, top: 4, bottom: 4 })
           .onClick(() => {
             this.toggleStar();
@@ -770,8 +761,8 @@ export struct StudyView {
           Text('派生词')
             .fontSize(11)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_PRIMARY_DARK)
-            .backgroundColor('#D5E8DC')
+            .fontColor(colorsFor(this.themeKey).primaryDark)
+            .backgroundColor(colorsFor(this.themeKey).badgeBg)
             .borderRadius(8)
             .padding({ left: 10, right: 10, top: 4, bottom: 4 })
             .margin({ bottom: 10 })
@@ -779,14 +770,14 @@ export struct StudyView {
         Text(this.curItem().word)
           .fontSize(this.wide ? 52 : 40)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .textAlign(TextAlign.Center)
           .maxLines(3)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.curItem().phonetic !== null && (this.curItem().phonetic as string).length > 0) {
           Text(this.curItem().phonetic as string)
             .fontSize(15)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 8 })
             .textAlign(TextAlign.Center)
         }
@@ -809,15 +800,15 @@ export struct StudyView {
         Text(`已评：${ratingLabel(this.curAnswerRating())}`)
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_PRIMARY_DARK)
-          .backgroundColor(COLOR_PRIMARY_SOFT)
+          .fontColor(colorsFor(this.themeKey).primaryDark)
+          .backgroundColor(colorsFor(this.themeKey).primarySoft)
           .borderRadius(8)
           .padding({ left: 12, right: 12, top: 5, bottom: 5 })
           .margin({ top: 12 })
       } else if (!this.curRevealed()) {
         Text('点击卡片翻面')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 12 })
       }
     }
@@ -826,7 +817,7 @@ export struct StudyView {
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .padding(18)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(24)
   }
 
@@ -837,11 +828,11 @@ export struct StudyView {
         Column() {
           Text('词性及释义')
             .fontSize(11)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
           Text(this.curItem().meaning)
             .fontSize(this.wide ? 22 : 19)
             .lineHeight(this.wide ? 34 : 30)
-            .fontColor(COLOR_TEXT)
+            .fontColor(colorsFor(this.themeKey).text)
             .textAlign(TextAlign.Center)
             .margin({ top: 10 })
             .maxLines(16)
@@ -859,10 +850,10 @@ export struct StudyView {
           Text('释义隐藏')
             .fontSize(18)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
           Text('先努力回忆，再翻面核对')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 8 })
         }
         .width('100%')
@@ -875,10 +866,10 @@ export struct StudyView {
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .padding(20)
-    .backgroundColor(this.curRevealed() ? '#EAF1EC' : '#F1F5F2')
+    .backgroundColor(this.curRevealed() ? colorsFor(this.themeKey).meaningRevealedBg : colorsFor(this.themeKey).meaningHiddenBg)
     .borderRadius(24)
-    .border({ width: 1, color: '#B3FFFFFF' })
-    .shadow({ radius: 20, color: '#1A224C3C', offsetX: 0, offsetY: 8 })
+    .border({ width: 1, color: colorsFor(this.themeKey).cardBorder })
+    .shadow({ radius: 20, color: colorsFor(this.themeKey).cardShadow, offsetX: 0, offsetY: 8 })
     .animation({ duration: 240, curve: Curve.EaseOut })
   }
 
@@ -889,7 +880,7 @@ export struct StudyView {
         Row() {
           Text(`已评：${ratingLabel(this.curAnswerRating())} · ${ratingHint(this.curAnswerRating())}`)
             .fontSize(12)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .layoutWeight(1)
           GhostButton({
             label: '下一词 →',
@@ -921,17 +912,17 @@ export struct StudyView {
             Text('忘记')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_DANGER)
+              .fontColor(colorsFor(this.themeKey).danger)
             Text(daysText(this.curItem(), AGAIN))
               .fontSize(10)
-              .fontColor(COLOR_DANGER)
+              .fontColor(colorsFor(this.themeKey).danger)
               .textAlign(TextAlign.Center)
               .maxLines(2)
               .margin({ top: 3 })
           }
           .layoutWeight(1)
           .padding({ left: 4, right: 4, top: 12, bottom: 12 })
-          .backgroundColor(COLOR_DANGER_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).dangerSoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
           .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
@@ -943,17 +934,17 @@ export struct StudyView {
             Text('模糊')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_AMBER)
+              .fontColor(colorsFor(this.themeKey).amber)
             Text(daysText(this.curItem(), HARD))
               .fontSize(10)
-              .fontColor(COLOR_AMBER)
+              .fontColor(colorsFor(this.themeKey).amber)
               .textAlign(TextAlign.Center)
               .maxLines(2)
               .margin({ top: 3 })
           }
           .layoutWeight(1)
           .padding({ left: 4, right: 4, top: 12, bottom: 12 })
-          .backgroundColor(COLOR_AMBER_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).amberSoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
           .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
@@ -965,17 +956,17 @@ export struct StudyView {
             Text('认识')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_PRIMARY_DARK)
+              .fontColor(colorsFor(this.themeKey).primaryDark)
             Text(daysText(this.curItem(), GOOD))
               .fontSize(10)
-              .fontColor(COLOR_PRIMARY_DARK)
+              .fontColor(colorsFor(this.themeKey).primaryDark)
               .textAlign(TextAlign.Center)
               .maxLines(2)
               .margin({ top: 3 })
           }
           .layoutWeight(1)
           .padding({ left: 4, right: 4, top: 12, bottom: 12 })
-          .backgroundColor(COLOR_PRIMARY_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).primarySoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
           .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
@@ -1046,17 +1037,17 @@ export struct StudyView {
       Column() {
         Text('选出正确释义')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
         Text(this.curItem().word)
           .fontSize(36)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .textAlign(TextAlign.Center)
           .margin({ top: 8 })
         if (this.curItem().phonetic !== null && (this.curItem().phonetic as string).length > 0) {
           Text(this.curItem().phonetic as string)
             .fontSize(14)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 4 })
         }
         SpeakButton({
@@ -1077,7 +1068,7 @@ export struct StudyView {
                 .width(26)
                 .height(26)
                 .textAlign(TextAlign.Center)
-                .backgroundColor('#FFFFFF')
+                .backgroundColor(colorsFor(this.themeKey).letterBg)
                 .borderRadius(13)
               Text(option)
                 .fontSize(15)
@@ -1110,13 +1101,13 @@ export struct StudyView {
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .lineHeight(22)
-              .fontColor(this.curAnswerRating() === GOOD ? COLOR_PRIMARY : COLOR_DANGER)
+              .fontColor(this.curAnswerRating() === GOOD ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).danger)
               .textAlign(TextAlign.Center)
               .margin({ top: 18 })
             if (this.curAnswerRating() === AGAIN) {
               Text('已收进生词本')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 4 })
             }
             PrimaryButton({
@@ -1154,16 +1145,16 @@ export struct StudyView {
       Column() {
         Text('根据释义拼出单词')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
         Text(this.curItem().meaning)
           .fontSize(21)
           .lineHeight(32)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
           .textAlign(TextAlign.Center)
           .margin({ top: 14 })
         Text(this.curHintText())
           .fontSize(12)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 10 })
 
         if (this.curAnswer() === null) {
@@ -1171,12 +1162,12 @@ export struct StudyView {
             .type(InputType.Normal)
             .enterKeyType(EnterKeyType.Done)
             .fontSize(20)
-            .fontColor(COLOR_TEXT)
-            .placeholderColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).text)
+            .placeholderColor(colorsFor(this.themeKey).textSecondary)
             .height(54)
-            .backgroundColor(COLOR_SURFACE)
+            .backgroundColor(colorsFor(this.themeKey).surface)
             .borderRadius(16)
-            .border({ width: 1.5, color: COLOR_BORDER })
+            .border({ width: 1.5, color: colorsFor(this.themeKey).border })
             .padding({ left: 16, right: 16 })
             .enabled(!this.curPending())
             .onChange((value: string) => {
@@ -1208,12 +1199,12 @@ export struct StudyView {
             Text(this.curAnswerRating() === GOOD ? '拼写正确 · 认识' : '拼写错误 · 忘记（已收进生词本）')
               .fontSize(16)
               .fontWeight(FontWeight.Medium)
-              .fontColor(this.curAnswerRating() === GOOD ? COLOR_PRIMARY : COLOR_DANGER)
+              .fontColor(this.curAnswerRating() === GOOD ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).danger)
               .margin({ top: 22 })
             Text(this.curItem().word)
               .fontSize(34)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_TEXT)
+              .fontColor(colorsFor(this.themeKey).text)
               .margin({ top: 10 })
             SpeakButton({
               word: this.curItem().word,
@@ -1225,7 +1216,7 @@ export struct StudyView {
             if (this.curAnswerRating() !== GOOD) {
               Text(`你的拼写：${this.curAnswerInput()}`)
                 .fontSize(13)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 6 })
             }
             PrimaryButton({
@@ -1264,10 +1255,10 @@ export struct StudyView {
         Text('本轮完成')
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         Text(this.curSession().title)
           .fontSize(13)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ top: 6 })
           .textAlign(TextAlign.Center)
 
@@ -1276,62 +1267,62 @@ export struct StudyView {
             Text(this.countOf(this.curSession(), GOOD).toString())
               .fontSize(26)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_PRIMARY_DARK)
+              .fontColor(colorsFor(this.themeKey).primaryDark)
             Text('认识')
               .fontSize(13)
-              .fontColor(COLOR_PRIMARY_DARK)
+              .fontColor(colorsFor(this.themeKey).primaryDark)
               .margin({ top: 2 })
           }
           .layoutWeight(1)
           .padding({ top: 14, bottom: 14 })
-          .backgroundColor(COLOR_PRIMARY_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).primarySoft)
           .borderRadius(16)
 
           Column() {
             Text(this.countOf(this.curSession(), HARD).toString())
               .fontSize(26)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_AMBER)
+              .fontColor(colorsFor(this.themeKey).amber)
             Text('模糊')
               .fontSize(13)
-              .fontColor(COLOR_AMBER)
+              .fontColor(colorsFor(this.themeKey).amber)
               .margin({ top: 2 })
           }
           .layoutWeight(1)
           .padding({ top: 14, bottom: 14 })
-          .backgroundColor(COLOR_AMBER_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).amberSoft)
           .borderRadius(16)
 
           Column() {
             Text(this.countOf(this.curSession(), AGAIN).toString())
               .fontSize(26)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_DANGER)
+              .fontColor(colorsFor(this.themeKey).danger)
             Text('忘记')
               .fontSize(13)
-              .fontColor(COLOR_DANGER)
+              .fontColor(colorsFor(this.themeKey).danger)
               .margin({ top: 2 })
           }
           .layoutWeight(1)
           .padding({ top: 14, bottom: 14 })
-          .backgroundColor(COLOR_DANGER_SOFT)
+          .backgroundColor(colorsFor(this.themeKey).dangerSoft)
           .borderRadius(16)
         }
         .width('100%')
         .margin({ top: 20 })
 
         Divider()
-          .color(COLOR_BORDER)
+          .color(colorsFor(this.themeKey).border)
           .margin({ top: 16, bottom: 14 })
 
         Text(`共 ${this.curSession().cards.length} 词 · 记住比例 ${this.curRememberRate()}%`)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         if (this.countOf(this.curSession(), AGAIN) > 0) {
           Text(`评过「忘记」的 ${this.countOf(this.curSession(), AGAIN)} 个词已自动收进生词本`)
             .fontSize(12)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .textAlign(TextAlign.Center)
             .margin({ top: 6 })
         }
@@ -1348,10 +1339,10 @@ export struct StudyView {
       .width('100%')
       .constraintSize({ maxWidth: 620 })
       .padding({ left: 24, right: 24, top: 26, bottom: 24 })
-      .backgroundColor(COLOR_SOFT)
+      .backgroundColor(colorsFor(this.themeKey).soft)
       .borderRadius(28)
-      .border({ width: 1, color: '#B3FFFFFF' })
-      .shadow({ radius: 28, color: '#26204A38', offsetX: 0, offsetY: 10 })
+      .border({ width: 1, color: colorsFor(this.themeKey).cardBorder })
+      .shadow({ radius: 28, color: colorsFor(this.themeKey).summaryShadow, offsetX: 0, offsetY: 10 })
       .alignItems(HorizontalAlign.Center)
       .transition(
         TransitionEffect.opacity(0)
@@ -1390,10 +1381,10 @@ export struct StudyView {
           LoadingProgress()
             .width(36)
             .height(36)
-            .color(COLOR_PRIMARY)
+            .color(colorsFor(this.themeKey).primary)
           Text('正在准备学习内容…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 10 })
         }
         .width('100%')
@@ -1404,11 +1395,11 @@ export struct StudyView {
           Text('暂时无法开始')
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_TEXT)
+            .fontColor(colorsFor(this.themeKey).text)
           Text(this.errorText.length > 0 ? this.errorText : '没有可学习的内容。')
             .fontSize(14)
             .lineHeight(22)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .textAlign(TextAlign.Center)
             .margin({ top: 10 })
           PrimaryButton({

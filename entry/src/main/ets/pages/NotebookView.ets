@@ -1,22 +1,17 @@
 import { NotebookEntry } from '../model/Models';
 import { AppServices } from '../AppServices';
 import {
-  COLOR_AMBER,
-  COLOR_PRIMARY_DARK,
-  COLOR_PRIMARY_SOFT,
-  COLOR_SOFT,
-  COLOR_SOFT_2,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
   EmptyStateView,
   GhostButton,
   PageHeader,
   showToast,
   widthOf,
 } from './Common';
+import { colorsFor } from '../theme/Theme';
 
 @Component
 export struct NotebookView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop @Watch('onRevisionChanged') revision: number = 0;
   @Prop bottomInset: number = 0;
   onChanged: () => void = () => {};
@@ -100,20 +95,20 @@ export struct NotebookView {
             if (entry.starred) {
               Text('★')
                 .fontSize(16)
-                .fontColor(selected !== null && selected.id === entry.id ? COLOR_PRIMARY_DARK : COLOR_AMBER)
+                .fontColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).amber)
                 .margin({ right: 8 })
             }
             Column() {
               Text(entry.word)
                 .fontSize(16)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(selected !== null && selected.id === entry.id ? COLOR_PRIMARY_DARK : COLOR_TEXT)
+                .fontColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).text)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .width('100%')
               Text(entry.meaning)
                 .fontSize(12)
-                .fontColor(selected !== null && selected.id === entry.id ? COLOR_PRIMARY_DARK : COLOR_TEXT_SECONDARY)
+                .fontColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).textSecondary)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .margin({ top: 2 })
@@ -125,13 +120,13 @@ export struct NotebookView {
             if (entry.autoAdded) {
               Text('忘记')
                 .fontSize(11)
-                .fontColor(selected !== null && selected.id === entry.id ? COLOR_PRIMARY_DARK : COLOR_TEXT_SECONDARY)
+                .fontColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).textSecondary)
                 .margin({ left: 8 })
             }
           }
           .width('100%')
           .padding({ left: 14, right: 12, top: 11, bottom: 11 })
-          .backgroundColor(selected !== null && selected.id === entry.id ? COLOR_PRIMARY_SOFT : COLOR_SOFT)
+          .backgroundColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primarySoft : colorsFor(this.themeKey).soft)
           .borderRadius(14)
           .alignItems(VerticalAlign.Center)
           .onClick(() => {
@@ -156,8 +151,8 @@ export struct NotebookView {
           Text('星标')
             .fontSize(11)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_PRIMARY_DARK)
-            .backgroundColor('#D5E8DC')
+            .fontColor(colorsFor(this.themeKey).primaryDark)
+            .backgroundColor(colorsFor(this.themeKey).badgeBg)
             .borderRadius(8)
             .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         }
@@ -165,8 +160,8 @@ export struct NotebookView {
           Text('忘记收录')
             .fontSize(11)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#755100')
-            .backgroundColor('#F6E7C8')
+            .fontColor(colorsFor(this.themeKey).amber)
+            .backgroundColor(colorsFor(this.themeKey).amberSoft)
             .borderRadius(8)
             .padding({ left: 8, right: 8, top: 4, bottom: 4 })
         }
@@ -176,13 +171,13 @@ export struct NotebookView {
       Text(entry.word)
         .fontSize(32)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .width('100%')
         .margin({ top: 12 })
       if (entry.phonetic !== null && entry.phonetic.length > 0) {
         Text(entry.phonetic)
           .fontSize(15)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .width('100%')
           .margin({ top: 4 })
       }
@@ -200,23 +195,23 @@ export struct NotebookView {
 
       Text('词性及释义')
         .fontSize(11)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
         .margin({ top: 18 })
       Text(entry.meaning)
         .fontSize(17)
         .lineHeight(27)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .width('100%')
         .margin({ top: 6 })
 
       Divider()
-        .color('#DCE6DF')
+        .color(colorsFor(this.themeKey).ring)
         .margin({ top: 18, bottom: 12 })
       Text(this.sourceText(entry))
         .fontSize(12)
         .lineHeight(19)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .width('100%')
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -243,7 +238,7 @@ export struct NotebookView {
     }
     .width('100%')
     .padding(22)
-    .backgroundColor(COLOR_SOFT)
+    .backgroundColor(colorsFor(this.themeKey).soft)
     .borderRadius(22)
     .alignItems(HorizontalAlign.Start)
   }
@@ -273,7 +268,7 @@ export struct NotebookView {
           LoadingProgress()
             .width(30)
             .height(30)
-            .color(COLOR_PRIMARY_DARK)
+            .color(colorsFor(this.themeKey).primaryDark)
         }
         .layoutWeight(1)
         .width('100%')
@@ -286,7 +281,7 @@ export struct NotebookView {
           }
           .layoutWeight(0.42)
           .height('100%')
-          .backgroundColor(COLOR_SOFT_2)
+          .backgroundColor(colorsFor(this.themeKey).soft2)
           .borderRadius(20)
 
           Scroll() {
@@ -294,7 +289,7 @@ export struct NotebookView {
           }
           .layoutWeight(0.58)
           .height('100%')
-          .backgroundColor(COLOR_SOFT_2)
+          .backgroundColor(colorsFor(this.themeKey).soft2)
           .borderRadius(20)
           .scrollBar(BarState.Off)
           .align(Alignment.Top)
@@ -310,7 +305,7 @@ export struct NotebookView {
         .layoutWeight(1)
         .width('100%')
         .padding({ left: 16, right: 16, bottom: 12 + this.bottomInset })
-        .backgroundColor(COLOR_SOFT_2)
+        .backgroundColor(colorsFor(this.themeKey).soft2)
         .borderRadius(20)
       } else {
         Scroll() {
@@ -318,7 +313,7 @@ export struct NotebookView {
             Text('‹ 返回生词列表')
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
-              .fontColor(COLOR_PRIMARY_DARK)
+              .fontColor(colorsFor(this.themeKey).primaryDark)
               .padding({ top: 4, bottom: 10, right: 8 })
               .onClick(() => {
                 this.selectedId = -1;

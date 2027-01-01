@@ -4,18 +4,24 @@ import { AppServices } from '../AppServices';
 import { PrefsSnapshot } from '../data/AppPrefs';
 import { ReminderService } from '../reminder/ReminderService';
 import {
-  COLOR_BORDER,
-  COLOR_PRIMARY,
-  COLOR_PRIMARY_DARK,
-  COLOR_PRIMARY_SOFT,
-  COLOR_SOFT,
-  COLOR_TEXT,
-  COLOR_TEXT_SECONDARY,
+  ChipButton,
   GhostButton,
   PageHeader,
   PrimaryButton,
   showToast,
 } from './Common';
+import {
+  DEFAULT_THEME_MODE,
+  DEFAULT_THEME_PALETTE,
+  THEME_PALETTES,
+  ThemeOption,
+  applyThemeMode,
+  applyThemePalette,
+  colorsFor,
+  paletteSwatchPrimary,
+  paletteSwatchSecondary,
+  syncSystemColorMode,
+} from '../theme/Theme';
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : `${value}`;
@@ -27,6 +33,7 @@ function clockText(hour: number, minute: number): string {
 
 @Component
 export struct SettingsView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop @Watch('onRevisionChanged') revision: number = 0;
   @Prop bottomInset: number = 0;
   onExport: () => void = () => {};
@@ -40,6 +47,8 @@ export struct SettingsView {
   @State voiceStatus: string = 'UNKNOWN';
   @State voiceBusy: boolean = false;
   @State voiceProgress: string = '';
+  @State themePalette: string = DEFAULT_THEME_PALETTE;
+  @State themeMode: string = DEFAULT_THEME_MODE;
 
   aboutToAppear(): void {
     this.load();
@@ -95,11 +104,89 @@ export struct SettingsView {
       this.reminderOn = snapshot.reminderEnabled;
       this.hour = snapshot.reminderHour;
       this.minute = snapshot.reminderMinute;
+      this.themePalette = snapshot.themePalette;
+      this.themeMode = snapshot.themeMode;
       this.loaded = true;
     } catch (e) {
       this.loaded = true;
     }
     await this.refreshVoiceStatus();
+  }
+
+  private onPickMode(mode: string): void {
+    if (this.themeMode === mode) {
+      return;
+    }
+    this.themeMode = mode;
+    applyThemeMode(mode);
+    try {
+      const ctx = getContext(this) as common.UIAbilityContext;
+      syncSystemColorMode(ctx);
+    } catch (e) {
+      // 系统颜色模式同步失败时仍保持应用内配色
+    }
+    AppServices.prefs.setThemeMode(mode).catch(() => {
+      showToast('外观模式已切换，但保存失败');
+    });
+  }
+
+  private onPickPalette(id: string): void {
+    if (this.themePalette === id) {
+      return;
+    }
+    this.themePalette = id;
+    applyThemePalette(id);
+    AppServices.prefs.setThemePalette(id).catch(() => {
+      showToast('主题已切换，但保存失败');
+    });
+  }
+
+  @Builder
+  PaletteTile(item: ThemeOption) {
+    Column({ space: 7 }) {
+      Stack() {
+        Row()
+          .width(40)
+          .height(40)
+          .borderRadius(13)
+          .linearGradient({
+            angle: 135,
+            colors: [[paletteSwatchPrimary(item.id), 0.0], [paletteSwatchSecondary(item.id), 1.0]]
+          })
+        if (this.themePalette === item.id) {
+          Text('✓')
+            .fontSize(12)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(colorsFor(this.themeKey).onPrimary)
+            .width(18)
+            .height(18)
+            .textAlign(TextAlign.Center)
+            .backgroundColor(colorsFor(this.themeKey).primaryFill)
+            .borderRadius(9)
+            .border({ width: 1.5, color: colorsFor(this.themeKey).surface })
+        }
+      }
+      .width(44)
+      .height(44)
+
+      Text(item.name)
+        .fontSize(12)
+        .fontWeight(this.themePalette === item.id ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.themePalette === item.id ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).textSecondary)
+    }
+    .layoutWeight(1)
+    .padding({ top: 10, bottom: 9, left: 6, right: 6 })
+    .backgroundColor(this.themePalette === item.id ? colorsFor(this.themeKey).selectedBg : colorsFor(this.themeKey).surface)
+    .borderRadius(16)
+    .border({
+      width: this.themePalette === item.id ? 1.5 : 1,
+      color: this.themePalette === item.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).border
+    })
+    .alignItems(HorizontalAlign.Center)
+    .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
+    .onClick(() => {
+      this.onPickPalette(item.id);
+    })
   }
 
   private async onToggleReminder(isOn: boolean): Promise<void> {
@@ -181,12 +268,12 @@ export struct SettingsView {
     Text(title)
       .fontSize(16)
       .fontWeight(FontWeight.Bold)
-      .fontColor(COLOR_TEXT)
+      .fontColor(colorsFor(this.themeKey).text)
       .width('100%')
     Text(desc)
       .fontSize(11)
       .lineHeight(17)
-      .fontColor(COLOR_TEXT_SECONDARY)
+      .fontColor(colorsFor(this.themeKey).textSecondary)
       .margin({ top: 4 })
       .width('100%')
   }
@@ -203,6 +290,64 @@ export struct SettingsView {
         Column() {
           Column({ space: 14 }) {
             Column() {
+              this.SectionTitle('外观',
+                '可跟随系统深浅色，也可手动指定；六套色调都能与浅色、深色自由搭配，切换后立即生效并保存在本机。')
+              Row({ space: 8 }) {
+                ChipButton({
+                  label: '跟随系统',
+                  selected: this.themeMode === 'system',
+                  onTap: () => {
+                    this.onPickMode('system');
+                  }
+                })
+                ChipButton({
+                  label: '浅色',
+                  selected: this.themeMode === 'light',
+                  onTap: () => {
+                    this.onPickMode('light');
+                  }
+                })
+                ChipButton({
+                  label: '深色',
+                  selected: this.themeMode === 'dark',
+                  onTap: () => {
+                    this.onPickMode('dark');
+                  }
+                })
+              }
+              .width('100%')
+              .margin({ top: 12 })
+
+              Text('主题色调')
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(colorsFor(this.themeKey).text)
+                .width('100%')
+                .margin({ top: 16 })
+
+              Row({ space: 8 }) {
+                ForEach(THEME_PALETTES.slice(0, 3), (item: ThemeOption) => {
+                  this.PaletteTile(item)
+                }, (item: ThemeOption) => item.id)
+              }
+              .width('100%')
+              .margin({ top: 10 })
+
+              Row({ space: 8 }) {
+                ForEach(THEME_PALETTES.slice(3, 6), (item: ThemeOption) => {
+                  this.PaletteTile(item)
+                }, (item: ThemeOption) => item.id)
+              }
+              .width('100%')
+              .margin({ top: 8 })
+            }
+            .width('100%')
+            .padding(18)
+            .backgroundColor(colorsFor(this.themeKey).soft)
+            .borderRadius(22)
+            .alignItems(HorizontalAlign.Start)
+
+            Column() {
               this.SectionTitle('学习提醒',
                 '每天提醒你完成当天的 List 和到期复习。提醒由系统本地延迟任务触发，不需要联网，但不保证准点：系统空闲时才执行，可能延后较久。')
               Row() {
@@ -210,17 +355,17 @@ export struct SettingsView {
                   Text('每日提醒')
                     .fontSize(15)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(COLOR_TEXT)
+                    .fontColor(colorsFor(this.themeKey).text)
                   Text('默认 20:00，可自行调整')
                     .fontSize(11)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ top: 2 })
                 }
                 .alignItems(HorizontalAlign.Start)
                 .layoutWeight(1)
 
                 Toggle({ type: ToggleType.Switch, isOn: this.reminderOn })
-                  .selectedColor(COLOR_PRIMARY)
+                  .selectedColor(colorsFor(this.themeKey).primary)
                   .enabled(!this.busy)
                   .onChange((isOn: boolean) => {
                     this.onToggleReminder(isOn);
@@ -231,7 +376,7 @@ export struct SettingsView {
               .alignItems(VerticalAlign.Center)
 
               Divider()
-                .color(COLOR_BORDER)
+                .color(colorsFor(this.themeKey).border)
                 .margin({ top: 12, bottom: 10 })
 
               Row() {
@@ -239,10 +384,10 @@ export struct SettingsView {
                   Text('提醒时间')
                     .fontSize(15)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(COLOR_TEXT)
+                    .fontColor(colorsFor(this.themeKey).text)
                   Text('到点后由系统通知提醒，点击可继续今日学习')
                     .fontSize(11)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ top: 2 })
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -264,13 +409,13 @@ export struct SettingsView {
               Text('首次开启需要允许系统通知权限；系统延迟任务不保证准点，受省电、免打扰或系统调度影响可能延后较久或静默展示。需要准点时建议同时设一个系统闹钟。')
                 .fontSize(11)
                 .lineHeight(17)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 10 })
                 .width('100%')
             }
             .width('100%')
             .padding(18)
-            .backgroundColor(COLOR_SOFT)
+            .backgroundColor(colorsFor(this.themeKey).soft)
             .borderRadius(22)
             .alignItems(HorizontalAlign.Start)
 
@@ -299,13 +444,13 @@ export struct SettingsView {
               Text('备份文件为 wordsprout-backup JSON（上限 32 MB）。导入前会先展示备份内容，确认后整体覆盖当前数据。')
                 .fontSize(11)
                 .lineHeight(17)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 10 })
                 .width('100%')
             }
             .width('100%')
             .padding(18)
-            .backgroundColor(COLOR_SOFT)
+            .backgroundColor(colorsFor(this.themeKey).soft)
             .borderRadius(22)
             .alignItems(HorizontalAlign.Start)
 
@@ -317,11 +462,11 @@ export struct SettingsView {
                   Text('英文语音包')
                     .fontSize(15)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(COLOR_TEXT)
+                    .fontColor(colorsFor(this.themeKey).text)
                   Text(this.voiceStatusText())
                     .fontSize(11)
                     .lineHeight(17)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ top: 3 })
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -342,8 +487,8 @@ export struct SettingsView {
                   Text('已就绪')
                     .fontSize(12)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(COLOR_PRIMARY_DARK)
-                    .backgroundColor('#D5E8DC')
+                    .fontColor(colorsFor(this.themeKey).primaryDark)
+                    .backgroundColor(colorsFor(this.themeKey).badgeBg)
                     .borderRadius(8)
                     .padding({ left: 10, right: 10, top: 5, bottom: 5 })
                     .margin({ left: 10 })
@@ -357,14 +502,14 @@ export struct SettingsView {
                 Text(this.voiceProgress)
                   .fontSize(11)
                   .lineHeight(17)
-                  .fontColor(COLOR_PRIMARY_DARK)
+                  .fontColor(colorsFor(this.themeKey).primaryDark)
                   .margin({ top: 8 })
                   .width('100%')
               }
             }
             .width('100%')
             .padding(18)
-            .backgroundColor(COLOR_SOFT)
+            .backgroundColor(colorsFor(this.themeKey).soft)
             .borderRadius(22)
             .alignItems(HorizontalAlign.Start)
 
@@ -373,20 +518,20 @@ export struct SettingsView {
                 Text('芽')
                   .fontSize(22)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(COLOR_PRIMARY_DARK)
+                  .fontColor(colorsFor(this.themeKey).primaryDark)
                   .width(48)
                   .height(48)
                   .textAlign(TextAlign.Center)
-                  .backgroundColor(COLOR_PRIMARY_SOFT)
+                  .backgroundColor(colorsFor(this.themeKey).primarySoft)
                   .borderRadius(16)
                 Column() {
                   Text('词芽')
                     .fontSize(18)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(COLOR_TEXT)
+                    .fontColor(colorsFor(this.themeKey).text)
                   Text('1.0.0 · 鸿蒙版')
                     .fontSize(12)
-                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
                     .margin({ top: 2 })
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -398,13 +543,13 @@ export struct SettingsView {
               Text('轻量、离线、自用的背单词工具。默认不内置任何词书，只识别《词书导入规范 v1》的 .wsbook.json；学习计划跟随词书里的 List 灵活安排。')
                 .fontSize(12)
                 .lineHeight(19)
-                .fontColor(COLOR_TEXT_SECONDARY)
+                .fontColor(colorsFor(this.themeKey).textSecondary)
                 .margin({ top: 12 })
                 .width('100%')
             }
             .width('100%')
             .padding(18)
-            .backgroundColor(COLOR_SOFT)
+            .backgroundColor(colorsFor(this.themeKey).soft)
             .borderRadius(22)
             .alignItems(HorizontalAlign.Start)
           }

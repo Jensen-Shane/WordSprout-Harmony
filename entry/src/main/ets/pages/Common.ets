@@ -1,21 +1,5 @@
 import { promptAction } from '@kit.ArkUI';
-
-export const COLOR_BG: string = '#F6F8F4';
-export const COLOR_SURFACE: string = '#FFFFFF';
-export const COLOR_SOFT: string = '#EEF4EF';
-export const COLOR_SOFT_2: string = '#E3ECE6';
-export const COLOR_PRIMARY: string = '#2F6B55';
-export const COLOR_PRIMARY_DARK: string = '#255243';
-export const COLOR_PRIMARY_SOFT: string = '#DCEBE2';
-export const COLOR_TEXT: string = '#1B2420';
-export const COLOR_TEXT_SECONDARY: string = '#64746C';
-export const COLOR_MUTED: string = '#8C9A93';
-export const COLOR_BORDER: string = '#E1EAE4';
-export const COLOR_DANGER: string = '#B3261E';
-export const COLOR_DANGER_SOFT: string = '#FBE8E6';
-export const COLOR_AMBER: string = '#8A5A00';
-export const COLOR_AMBER_SOFT: string = '#FAF0DC';
-export const COLOR_DISABLED: string = '#AEC1B7';
+import { colorsFor } from '../theme/Theme';
 
 export function showToast(message: string): void {
   try {
@@ -35,6 +19,7 @@ export function widthOf(value: Length): number {
 
 @Component
 export struct PrimaryButton {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop label: string = '';
   @Prop usable: boolean = true;
   @Prop heightVp: number = 48;
@@ -48,15 +33,15 @@ export struct PrimaryButton {
       .type(ButtonType.Normal)
       .fontSize(this.compact ? 14 : 16)
       .fontWeight(FontWeight.Medium)
-      .fontColor(COLOR_SURFACE)
+      .fontColor(this.usable ? colorsFor(this.themeKey).onPrimary : colorsFor(this.themeKey).textSecondary)
       .height(this.heightVp)
       .width(this.fullWidth ? '100%' : 'auto')
       .padding({ left: this.compact ? 14 : 22, right: this.compact ? 14 : 22 })
-      .backgroundColor(this.usable ? (this.danger ? COLOR_DANGER : COLOR_PRIMARY) : COLOR_DISABLED)
+      .backgroundColor(this.usable ? (this.danger ? colorsFor(this.themeKey).dangerFill : colorsFor(this.themeKey).primaryFill) : colorsFor(this.themeKey).disabled)
       .borderRadius(16)
       .shadow({
         radius: 14,
-        color: this.usable ? (this.danger ? '#33B3261E' : '#382F6B55') : '#00000000',
+        color: this.usable ? (this.danger ? colorsFor(this.themeKey).dangerButtonShadow : colorsFor(this.themeKey).buttonShadow) : '#00000000',
         offsetX: 0,
         offsetY: 5
       })
@@ -70,6 +55,7 @@ export struct PrimaryButton {
 
 @Component
 export struct GhostButton {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop label: string = '';
   @Prop usable: boolean = true;
   @Prop heightVp: number = 44;
@@ -83,11 +69,11 @@ export struct GhostButton {
       .type(ButtonType.Normal)
       .fontSize(this.compact ? 13 : 15)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.danger ? COLOR_DANGER : COLOR_PRIMARY)
+      .fontColor(this.danger ? colorsFor(this.themeKey).danger : colorsFor(this.themeKey).primary)
       .height(this.heightVp)
       .width(this.fullWidth ? '100%' : 'auto')
       .padding({ left: this.compact ? 12 : 18, right: this.compact ? 12 : 18 })
-      .backgroundColor(this.danger ? COLOR_DANGER_SOFT : COLOR_SOFT)
+      .backgroundColor(this.danger ? colorsFor(this.themeKey).dangerSoft : colorsFor(this.themeKey).soft)
       .borderRadius(14)
       .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
       .enabled(this.usable)
@@ -100,6 +86,7 @@ export struct GhostButton {
 
 @Component
 export struct ChipButton {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop label: string = '';
   @Prop selected: boolean = false;
   onTap: () => void = () => {};
@@ -108,12 +95,12 @@ export struct ChipButton {
     Text(this.label)
       .fontSize(14)
       .fontWeight(this.selected ? FontWeight.Medium : FontWeight.Regular)
-      .fontColor(this.selected ? COLOR_PRIMARY_DARK : COLOR_TEXT_SECONDARY)
-      .backgroundColor(this.selected ? COLOR_PRIMARY_SOFT : COLOR_SOFT)
+      .fontColor(this.selected ? colorsFor(this.themeKey).primaryDark : colorsFor(this.themeKey).textSecondary)
+      .backgroundColor(this.selected ? colorsFor(this.themeKey).primarySoft : colorsFor(this.themeKey).soft)
       .borderRadius(20)
       .border({
         width: this.selected ? 1 : 0,
-        color: this.selected ? COLOR_PRIMARY : COLOR_SOFT
+        color: this.selected ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
       })
       .padding({ left: 16, right: 16, top: 8, bottom: 8 })
       .animation({ duration: 180, curve: Curve.EaseOut })
@@ -126,6 +113,7 @@ export struct ChipButton {
 
 @Component
 export struct EmptyStateView {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop iconText: string = '词';
   @Prop title: string = '';
   @Prop body: string = '';
@@ -137,21 +125,21 @@ export struct EmptyStateView {
       Text(this.iconText)
         .fontSize(26)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_PRIMARY)
+        .fontColor(colorsFor(this.themeKey).primary)
         .width(64)
         .height(64)
         .textAlign(TextAlign.Center)
-        .backgroundColor(COLOR_PRIMARY_SOFT)
+        .backgroundColor(colorsFor(this.themeKey).primarySoft)
         .borderRadius(22)
       Text(this.title)
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor(colorsFor(this.themeKey).text)
         .margin({ top: 18 })
       Text(this.body)
         .fontSize(14)
         .lineHeight(22)
-        .fontColor(COLOR_TEXT_SECONDARY)
+        .fontColor(colorsFor(this.themeKey).textSecondary)
         .textAlign(TextAlign.Center)
         .margin({ top: 8 })
         .constraintSize({ maxWidth: 420 })
@@ -175,6 +163,7 @@ export struct EmptyStateView {
 
 @Component
 export struct ProgressLine {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop ratio: number = 0;
   @Prop barHeight: number = 6;
 
@@ -183,12 +172,12 @@ export struct ProgressLine {
       Row()
         .width('100%')
         .height(this.barHeight)
-        .backgroundColor(COLOR_SOFT_2)
+        .backgroundColor(colorsFor(this.themeKey).soft2)
         .borderRadius(this.barHeight / 2)
       Row()
         .width(`${Math.max(0, Math.min(100, this.ratio * 100))}%`)
         .height(this.barHeight)
-        .backgroundColor(COLOR_PRIMARY)
+        .backgroundColor(colorsFor(this.themeKey).primary)
         .borderRadius(this.barHeight / 2)
         .animation({ duration: 420, curve: Curve.EaseOut })
     }
@@ -198,11 +187,13 @@ export struct ProgressLine {
 }
 
 /**
- * 全屏柔光背景：浅色渐变底 + 三团低饱和径向光晕，
- * 作为所有页面的共享底层，让悬浮玻璃页签和透明页面形成沉浸光感。
+ * 全屏柔光背景：低饱和渐变底 + 三团径向光晕，
+ * 随主题配色与深浅外观切换，让悬浮玻璃页签和透明页面保持沉浸光感。
  */
 @Component
 export struct AmbientBackdrop {
+  @StorageProp('wsThemeKey') themeKey: string = '';
+
   build() {
     Stack() {
       Column()
@@ -210,7 +201,7 @@ export struct AmbientBackdrop {
         .height('100%')
         .linearGradient({
           angle: 162,
-          colors: [['#F8FBF6', 0.0], ['#EEF6EF', 0.5], ['#F6F9F2', 1.0]]
+          colors: [[colorsFor(this.themeKey).backdrop1, 0.0], [colorsFor(this.themeKey).backdrop2, 0.5], [colorsFor(this.themeKey).backdrop3, 1.0]]
         })
 
       Stack({ alignContent: Alignment.TopEnd }) {
@@ -220,7 +211,7 @@ export struct AmbientBackdrop {
           .radialGradient({
             center: ['50%', '50%'],
             radius: 160,
-            colors: [['#9979CFAE', 0.0], ['#4D79CFAE', 0.5], ['#0079CFAE', 1.0]]
+            colors: [[colorsFor(this.themeKey).glowA1, 0.0], [colorsFor(this.themeKey).glowA2, 0.5], [colorsFor(this.themeKey).glowA3, 1.0]]
           })
           .translate({ x: 96, y: -112 })
       }
@@ -234,7 +225,7 @@ export struct AmbientBackdrop {
           .radialGradient({
             center: ['50%', '50%'],
             radius: 130,
-            colors: [['#80F0D4A2', 0.0], ['#33F0D4A2', 0.55], ['#00F0D4A2', 1.0]]
+            colors: [[colorsFor(this.themeKey).glowB1, 0.0], [colorsFor(this.themeKey).glowB2, 0.55], [colorsFor(this.themeKey).glowB3, 1.0]]
           })
           .translate({ x: -86, y: -64 })
       }
@@ -248,7 +239,7 @@ export struct AmbientBackdrop {
           .radialGradient({
             center: ['50%', '50%'],
             radius: 180,
-            colors: [['#8C8FD5C2', 0.0], ['#408FD5C2', 0.5], ['#008FD5C2', 1.0]]
+            colors: [[colorsFor(this.themeKey).glowC1, 0.0], [colorsFor(this.themeKey).glowC2, 0.5], [colorsFor(this.themeKey).glowC3, 1.0]]
           })
           .translate({ x: 110, y: 116 })
       }
@@ -262,6 +253,7 @@ export struct AmbientBackdrop {
 
 @Component
 export struct PageHeader {
+  @StorageProp('wsThemeKey') themeKey: string = '';
   @Prop title: string = '';
   @Prop subtitle: string = '';
   @Prop rightText: string = '';
@@ -272,11 +264,11 @@ export struct PageHeader {
         Text(this.title)
           .fontSize(26)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor(colorsFor(this.themeKey).text)
         if (this.subtitle.length > 0) {
           Text(this.subtitle)
             .fontSize(13)
-            .fontColor(COLOR_TEXT_SECONDARY)
+            .fontColor(colorsFor(this.themeKey).textSecondary)
             .margin({ top: 4 })
         }
       }
@@ -286,7 +278,7 @@ export struct PageHeader {
       if (this.rightText.length > 0) {
         Text(this.rightText)
           .fontSize(13)
-          .fontColor(COLOR_TEXT_SECONDARY)
+          .fontColor(colorsFor(this.themeKey).textSecondary)
           .margin({ left: 12 })
       }
     }
