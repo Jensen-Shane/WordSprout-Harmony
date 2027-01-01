@@ -35,16 +35,23 @@
   - `tts/`：系统英文 TTS 封装
   - `reminder/`、`work/`：学习提醒与延迟任务扩展
 - `entry/src/main/resources/`：字符串、颜色、图标等资源
+- `docs/`：词书导入规范与详细操作指南
+- `skills/wordsprout-wordbook/`：词书转换与校验流程 Skill
+- `tools/`：MinerU Markdown → `.wsbook.json` 转换与校验脚本
 
 ## 词书导入
 
 词芽只接受预先处理并校验过的 `.wsbook.json` 词书，不直接解析 PDF / Markdown。
 
 1. 用 MinerU 将电子书转换为 Markdown。
-2. 使用安卓仓库中的 `tools/mineru_to_wordbook.py` 生成 `.wsbook.json`，并用 `tools/validate_wordbook.py` 校验。
+2. 使用仓库内 `tools/mineru_to_wordbook.py` 生成 `.wsbook.json`，并用 `tools/validate_wordbook.py` 校验。
 3. 将词书传到手机，在 App 的「词书 → 导入词书」中选择文件导入。
 
-详细规范与步骤见安卓仓库的 [docs/IMPORT_SPEC.md](https://github.com/Jensen-Shane/WordSprout/blob/main/docs/IMPORT_SPEC.md) 与 [docs/WORDBOOK_GUIDE.md](https://github.com/Jensen-Shane/WordSprout/blob/main/docs/WORDBOOK_GUIDE.md)。
+详细规范见 [docs/IMPORT_SPEC.md](docs/IMPORT_SPEC.md)，完整步骤见 [docs/WORDBOOK_GUIDE.md](docs/WORDBOOK_GUIDE.md)，自动化流程见 [skills/wordsprout-wordbook/SKILL.md](skills/wordsprout-wordbook/SKILL.md)。
+
+## 安装包
+
+[Releases](https://github.com/Jensen-Shane/WordSprout-Harmony/releases) 页面提供未签名 HAP（`WordSprout-Harmony-v1.0.0-unsigned.hap`）。未签名包不能直接安装到真机，请先在 DevEco Studio 中配置自动签名后构建，或使用自己的证书对 HAP 签名后再安装。
 
 ## 说明
 
