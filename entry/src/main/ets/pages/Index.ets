@@ -31,6 +31,7 @@ import {
   colorsFor,
   syncSystemColorMode,
 } from '../theme/Theme';
+import { Motion, MotionDuration } from '../theme/Motion';
 import { TodayView } from './TodayView';
 import { StudyView } from './StudyView';
 import { BooksView } from './BooksView';
@@ -161,8 +162,8 @@ struct SideNav {
     .backgroundColor(this.active === tab.key ? colorsFor(this.themeKey).primarySoft : '#00000000')
     .borderRadius(16)
     .alignItems(VerticalAlign.Center)
-    .animation({ duration: 200, curve: Curve.EaseOut })
-    .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
+    .animation(Motion.color())
+    .clickEffect(Motion.pressButton())
     .onClick(() => {
       this.onSwitch(tab.key);
     })
@@ -643,69 +644,94 @@ struct Index {
   @Builder
   MainContent(tabKey: string) {
     if (tabKey === TAB_TODAY) {
-      TodayView({
-        books: this.books,
-        activeBookId: this.activeBookId,
-        reviewMode: this.reviewMode,
-        revision: this.revision,
-        bottomInset: this.bottomInset(),
-        onGoBooks: () => {
-          this.switchTab(TAB_BOOKS);
-        },
-        onSwitchBook: (id: number) => {
-          this.switchBook(id);
-        },
-        onChangeReviewMode: (mode: string) => {
-          this.changeReviewMode(mode);
-        },
-        onChanged: () => {
-          this.refresh();
-        },
-        onStartStudy: (kind: string, mode: string) => {
-          this.startStudy(kind, mode);
-        }
-      })
+      Column() {
+        TodayView({
+          books: this.books,
+          activeBookId: this.activeBookId,
+          reviewMode: this.reviewMode,
+          revision: this.revision,
+          bottomInset: this.bottomInset(),
+          onGoBooks: () => {
+            this.switchTab(TAB_BOOKS);
+          },
+          onSwitchBook: (id: number) => {
+            this.switchBook(id);
+          },
+          onChangeReviewMode: (mode: string) => {
+            this.changeReviewMode(mode);
+          },
+          onChanged: () => {
+            this.refresh();
+          },
+          onStartStudy: (kind: string, mode: string) => {
+            this.startStudy(kind, mode);
+          }
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .transition(Motion.tabFade())
     } else if (tabKey === TAB_BOOKS) {
-      BooksView({
-        books: this.books,
-        activeBookId: this.activeBookId,
-        revision: this.revision,
-        bottomInset: this.bottomInset(),
-        onImport: () => {
-          this.pickWordBook();
-        },
-        onChanged: () => {
-          this.refresh();
-        },
-        onSwitchBook: (id: number) => {
-          this.switchBook(id);
-        }
-      })
+      Column() {
+        BooksView({
+          books: this.books,
+          activeBookId: this.activeBookId,
+          revision: this.revision,
+          bottomInset: this.bottomInset(),
+          onImport: () => {
+            this.pickWordBook();
+          },
+          onChanged: () => {
+            this.refresh();
+          },
+          onSwitchBook: (id: number) => {
+            this.switchBook(id);
+          }
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .transition(Motion.tabFade())
     } else if (tabKey === TAB_NOTEBOOK) {
-      NotebookView({
-        revision: this.revision,
-        bottomInset: this.bottomInset(),
-        onChanged: () => {
-          this.refresh();
-        }
-      })
+      Column() {
+        NotebookView({
+          revision: this.revision,
+          bottomInset: this.bottomInset(),
+          onChanged: () => {
+            this.refresh();
+          }
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .transition(Motion.tabFade())
     } else if (tabKey === TAB_STATS) {
-      StatsView({
-        revision: this.revision,
-        books: this.books,
-        bottomInset: this.bottomInset()
-      })
+      Column() {
+        StatsView({
+          revision: this.revision,
+          books: this.books,
+          bottomInset: this.bottomInset()
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .transition(Motion.tabFade())
     } else {
-      SettingsView({
-        revision: this.revision,
-        bottomInset: this.bottomInset(),
-        onExport: () => {
-          this.exportBackup();
-        },
-        onImport: () => {
-          this.pickBackup();
-        }
-      })
+      Column() {
+        SettingsView({
+          revision: this.revision,
+          bottomInset: this.bottomInset(),
+          onExport: () => {
+            this.exportBackup();
+          },
+          onImport: () => {
+            this.pickBackup();
+          }
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .transition(Motion.tabFade())
     }
   }
 
@@ -815,19 +841,14 @@ struct Index {
       .borderRadius(24)
       .border({ width: 1, color: colorsFor(this.themeKey).glassBorder })
       .shadow({ radius: 44, color: colorsFor(this.themeKey).dialogShadow, offsetX: 0, offsetY: 18 })
-      .transition(
-        TransitionEffect.opacity(0)
-          .combine(TransitionEffect.scale({ x: 0.9, y: 0.9 }))
-          .combine(TransitionEffect.translate({ y: 18 }))
-          .animation({ duration: 240, curve: Curve.EaseOut })
-      )
+      .transition(Motion.modalPanel())
     }
     .width('100%')
     .height('100%')
     .backgroundColor(colorsFor(this.themeKey).scrim)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .transition(TransitionEffect.OPACITY.animation({ duration: 180, curve: Curve.EaseOut }))
+    .transition(Motion.scrim())
   }
 
   build() {
@@ -877,16 +898,21 @@ struct Index {
         .padding(24)
         .justifyContent(FlexAlign.Center)
       } else if (this.studyKind.length > 0) {
-        StudyView({
-          kind: this.studyKind,
-          reviewMode: this.studyMode,
-          onExit: () => {
-            this.exitStudy();
-          },
-          onChanged: () => {
-            this.refresh();
-          }
-        })
+        Column() {
+          StudyView({
+            kind: this.studyKind,
+            reviewMode: this.studyMode,
+            onExit: () => {
+              this.exitStudy();
+            },
+            onChanged: () => {
+              this.refresh();
+            }
+          })
+        }
+        .width('100%')
+        .height('100%')
+        .transition(Motion.page(this.rootWidth >= 600))
       } else if (this.rootWidth >= 600) {
         Row() {
           Column() {
@@ -967,7 +993,7 @@ struct Index {
         .barPosition(BarPosition.End)
         .barOverlap(true)
         .scrollable(true)
-        .animationDuration(260)
+        .animationDuration(MotionDuration.LARGE)
         .divider({ mode: DividerMode.NONE })
         .barMode(BarMode.Fixed)
         .barFloatingStyle({

@@ -16,6 +16,7 @@ export interface PrefsSnapshot {
   reminderId: number;
   themePalette: string;
   themeMode: string;
+  autoPlayAudio: boolean;
 }
 
 const STORE_NAME: string = 'wordsprout_prefs';
@@ -27,6 +28,7 @@ const KEY_REMINDER_MINUTE: string = 'reminder_minute';
 const KEY_REMINDER_ID: string = 'reminder_id';
 const KEY_THEME_PALETTE: string = 'theme_palette';
 const KEY_THEME_MODE: string = 'theme_mode';
+const KEY_AUTO_PLAY_AUDIO: string = 'auto_play_audio';
 
 export class AppPrefs {
   private prefs: preferences.Preferences | null = null;
@@ -55,6 +57,7 @@ export class AppPrefs {
     const reminderIdRaw = await p.get(KEY_REMINDER_ID, 0);
     const paletteRaw = await p.get(KEY_THEME_PALETTE, DEFAULT_THEME_PALETTE);
     const themeModeRaw = await p.get(KEY_THEME_MODE, DEFAULT_THEME_MODE);
+    const autoPlayRaw = await p.get(KEY_AUTO_PLAY_AUDIO, true);
     const mode = typeof modeRaw === 'string' && (modeRaw === 'FLIP' || modeRaw === 'CHOICE' || modeRaw === 'SPELL')
       ? modeRaw : 'FLIP';
     const hour = typeof hourRaw === 'number' ? Math.min(23, Math.max(0, Math.round(hourRaw))) : 20;
@@ -72,6 +75,7 @@ export class AppPrefs {
       reminderId: typeof reminderIdRaw === 'number' ? reminderIdRaw : 0,
       themePalette: themePalette,
       themeMode: themeMode,
+      autoPlayAudio: autoPlayRaw === false ? false : true,
     };
   }
 
@@ -115,6 +119,12 @@ export class AppPrefs {
   async setThemeMode(mode: string): Promise<void> {
     const p = this.requirePrefs();
     await p.put(KEY_THEME_MODE, isValidThemeMode(mode) ? mode : DEFAULT_THEME_MODE);
+    await p.flush();
+  }
+
+  async setAutoPlayAudio(enabled: boolean): Promise<void> {
+    const p = this.requirePrefs();
+    await p.put(KEY_AUTO_PLAY_AUDIO, enabled === true);
     await p.flush();
   }
 }

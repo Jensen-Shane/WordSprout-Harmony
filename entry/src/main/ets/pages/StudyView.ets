@@ -35,6 +35,7 @@ import {
   widthOf,
 } from './Common';
 import { colorsFor } from '../theme/Theme';
+import { Motion, MotionDuration } from '../theme/Motion';
 
 function normalizeSpelling(raw: string): string {
   return raw.trim().split('\u2019').join('\'').replace(/\s+/g, ' ').toLowerCase();
@@ -120,6 +121,7 @@ struct SpeakButton {
     .padding({ left: 14, right: 14, top: 7, bottom: 7 })
     .backgroundColor(colorsFor(this.themeKey).speakBg)
     .borderRadius(16)
+    .clickEffect(Motion.pressButton())
     .onClick(() => {
       this.onSpeak(this.word);
     })
@@ -139,6 +141,9 @@ export struct StudyView {
   @State errorText: string = '';
   @State wide: boolean = false;
   @State spellInput: string = '';
+  @State autoPlayAudio: boolean = true;
+  private autoSpokenKey: string = '';
+  private autoSpeakErrorShown: boolean = false;
 
   aboutToAppear(): void {
     this.buildSession();
@@ -255,7 +260,15 @@ export struct StudyView {
     this.loading = true;
     this.errorText = '';
     this.spellInput = '';
+    this.autoSpokenKey = '';
+    this.autoSpeakErrorShown = false;
     try {
+      try {
+        const snapshot = await AppServices.prefs.load();
+        this.autoPlayAudio = snapshot.autoPlayAudio;
+      } catch (e) {
+        this.autoPlayAudio = true;
+      }
       const now = Date.now();
       if (this.kind === KIND_NEW) {
         await this.buildNewSession(now);
@@ -269,6 +282,7 @@ export struct StudyView {
     } finally {
       this.loading = false;
     }
+    this.maybeAutoSpeak();
   }
 
   private async buildNewSession(now: number): Promise<void> {
@@ -401,8 +415,45 @@ export struct StudyView {
   }
 
   private applySessionAnimated(next: StudySession): void {
-    animateTo({ duration: 220, curve: Curve.EaseOut }, () => {
+    this.getUIContext().animateTo(Motion.standard(MotionDuration.LOCAL), () => {
       this.session = next;
+    });
+    this.maybeAutoSpeak();
+  }
+
+  /**
+   * 每张新词卡自动朗读一次：翻卡/选择进入即读，拼写提交答案后再读，避免提前报出答案。
+   */
+  private autoSpeakKeyOf(s: StudySession): string {
+    if (s.finished || s.cards.length === 0 || s.index < 0 || s.index >= s.cards.length) {
+      return '';
+    }
+    const card = s.cards[s.index];
+    if (s.mode === MODE_SPELL) {
+      return s.answers.has(card.item.entryId) ? `spell:${card.item.entryId}` : '';
+    }
+    return `${s.mode}:${card.item.entryId}`;
+  }
+
+  private maybeAutoSpeak(): void {
+    if (!this.autoPlayAudio || this.loading) {
+      return;
+    }
+    const s = this.session;
+    if (s === null) {
+      return;
+    }
+    const key = this.autoSpeakKeyOf(s);
+    if (key.length === 0 || key === this.autoSpokenKey) {
+      return;
+    }
+    this.autoSpokenKey = key;
+    const word = s.cards[s.index].item.word;
+    AppServices.tts.speak(word, (message: string) => {
+      if (!this.autoSpeakErrorShown) {
+        this.autoSpeakErrorShown = true;
+        showToast(message);
+      }
     });
   }
 
@@ -713,6 +764,7 @@ export struct StudyView {
         .fontWeight(FontWeight.Medium)
         .fontColor(colorsFor(this.themeKey).primary)
         .padding({ left: 4, right: 10, top: 8, bottom: 8 })
+        .clickEffect(Motion.pressButton())
         .onClick(() => {
           this.goBack();
         })
@@ -743,6 +795,8 @@ export struct StudyView {
           .fontSize(24)
           .fontColor(this.curItem().starred ? colorsFor(this.themeKey).star : colorsFor(this.themeKey).textSecondary)
           .padding({ left: 8, right: 4, top: 4, bottom: 4 })
+          .animation(Motion.color())
+          .clickEffect(Motion.pressButton())
           .onClick(() => {
             this.toggleStar();
           })
@@ -785,6 +839,7 @@ export struct StudyView {
       .width('100%')
       .alignItems(HorizontalAlign.Center)
       .padding({ top: 8, bottom: 8 })
+      .clickEffect(Motion.pressCard())
       .onClick(() => {
         this.revealCard();
       })
@@ -840,11 +895,7 @@ export struct StudyView {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
-        .transition(
-          TransitionEffect.opacity(0)
-            .combine(TransitionEffect.translate({ y: 8 }))
-            .animation({ duration: 220, curve: Curve.EaseOut })
-        )
+        .transition(Motion.reveal())
       } else {
         Column() {
           Text('释义隐藏')
@@ -858,7 +909,7 @@ export struct StudyView {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
-        .transition(TransitionEffect.opacity(0).animation({ duration: 180, curve: Curve.EaseOut }))
+        .transition(Motion.reveal())
       }
     }
     .width('100%')
@@ -870,7 +921,7 @@ export struct StudyView {
     .borderRadius(24)
     .border({ width: 1, color: colorsFor(this.themeKey).cardBorder })
     .shadow({ radius: 20, color: colorsFor(this.themeKey).cardShadow, offsetX: 0, offsetY: 8 })
-    .animation({ duration: 240, curve: Curve.EaseOut })
+    .animation(Motion.color())
   }
 
   @Builder
@@ -892,7 +943,7 @@ export struct StudyView {
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
-        .transition(TransitionEffect.opacity(0).animation({ duration: 180, curve: Curve.EaseOut }))
+        .transition(Motion.reveal())
       } else if (!this.curRevealed()) {
         Row() {
           PrimaryButton({
@@ -905,7 +956,7 @@ export struct StudyView {
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
-        .transition(TransitionEffect.opacity(0).animation({ duration: 160, curve: Curve.EaseOut }))
+        .transition(Motion.reveal())
       } else {
         Row({ space: 10 }) {
           Column() {
@@ -925,7 +976,8 @@ export struct StudyView {
           .backgroundColor(colorsFor(this.themeKey).dangerSoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
-          .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
+          .animation(Motion.standard(MotionDuration.SMALL))
+          .clickEffect(Motion.pressCard())
           .onClick(() => {
             this.rateCurrent(AGAIN);
           })
@@ -947,7 +999,8 @@ export struct StudyView {
           .backgroundColor(colorsFor(this.themeKey).amberSoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
-          .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
+          .animation(Motion.standard(MotionDuration.SMALL))
+          .clickEffect(Motion.pressCard())
           .onClick(() => {
             this.rateCurrent(HARD);
           })
@@ -969,17 +1022,14 @@ export struct StudyView {
           .backgroundColor(colorsFor(this.themeKey).primarySoft)
           .borderRadius(16)
           .opacity(this.curPending() ? 0.55 : 1)
-          .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.95 })
+          .animation(Motion.standard(MotionDuration.SMALL))
+          .clickEffect(Motion.pressCard())
           .onClick(() => {
             this.rateCurrent(GOOD);
           })
         }
         .width('100%')
-        .transition(
-          TransitionEffect.opacity(0)
-            .combine(TransitionEffect.translate({ y: 10 }))
-            .animation({ duration: 220, curve: Curve.EaseOut })
-        )
+        .transition(Motion.reveal())
       }
     }
     .width('100%')
@@ -1086,7 +1136,8 @@ export struct StudyView {
               color: this.optionBorder(idx, this.curCard().answerIndex, this.curAnswer())
             })
             .alignItems(VerticalAlign.Center)
-            .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.985 })
+            .animation(Motion.color())
+            .clickEffect(Motion.pressCard())
             .onClick(() => {
               this.chooseOption(idx);
             })
@@ -1121,11 +1172,7 @@ export struct StudyView {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Center)
-          .transition(
-            TransitionEffect.opacity(0)
-              .combine(TransitionEffect.translate({ y: 10 }))
-              .animation({ duration: 220, curve: Curve.EaseOut })
-          )
+          .transition(Motion.reveal())
         }
       }
       .width('100%')
@@ -1230,11 +1277,7 @@ export struct StudyView {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Center)
-          .transition(
-            TransitionEffect.opacity(0)
-              .combine(TransitionEffect.translate({ y: 10 }))
-              .animation({ duration: 220, curve: Curve.EaseOut })
-          )
+          .transition(Motion.reveal())
         }
       }
       .width('100%')
@@ -1344,11 +1387,7 @@ export struct StudyView {
       .border({ width: 1, color: colorsFor(this.themeKey).cardBorder })
       .shadow({ radius: 28, color: colorsFor(this.themeKey).summaryShadow, offsetX: 0, offsetY: 10 })
       .alignItems(HorizontalAlign.Center)
-      .transition(
-        TransitionEffect.opacity(0)
-          .combine(TransitionEffect.scale({ x: 0.94, y: 0.94 }))
-          .animation({ duration: 260, curve: Curve.EaseOut })
-      )
+      .transition(Motion.cardEntry())
     }
     .layoutWeight(1)
     .width('100%')

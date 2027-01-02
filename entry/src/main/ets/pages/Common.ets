@@ -1,5 +1,6 @@
 import { promptAction } from '@kit.ArkUI';
 import { colorsFor } from '../theme/Theme';
+import { Motion, MotionDuration } from '../theme/Motion';
 
 export function showToast(message: string): void {
   try {
@@ -45,7 +46,7 @@ export struct PrimaryButton {
         offsetX: 0,
         offsetY: 5
       })
-      .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
+      .clickEffect(Motion.pressButton())
       .enabled(this.usable)
       .onClick(() => {
         this.onTap();
@@ -75,7 +76,7 @@ export struct GhostButton {
       .padding({ left: this.compact ? 12 : 18, right: this.compact ? 12 : 18 })
       .backgroundColor(this.danger ? colorsFor(this.themeKey).dangerSoft : colorsFor(this.themeKey).soft)
       .borderRadius(14)
-      .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
+      .clickEffect(Motion.pressButton())
       .enabled(this.usable)
       .opacity(this.usable ? 1 : 0.5)
       .onClick(() => {
@@ -103,8 +104,8 @@ export struct ChipButton {
         color: this.selected ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
       })
       .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-      .animation({ duration: 180, curve: Curve.EaseOut })
-      .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.94 })
+      .animation(Motion.color())
+      .clickEffect(Motion.pressButton())
       .onClick(() => {
         this.onTap();
       })
@@ -179,7 +180,7 @@ export struct ProgressLine {
         .height(this.barHeight)
         .backgroundColor(colorsFor(this.themeKey).primary)
         .borderRadius(this.barHeight / 2)
-        .animation({ duration: 420, curve: Curve.EaseOut })
+        .animation(Motion.standard(MotionDuration.LOCAL))
     }
     .width('100%')
     .height(this.barHeight)

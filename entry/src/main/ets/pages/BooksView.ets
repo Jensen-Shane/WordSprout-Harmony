@@ -15,6 +15,7 @@ import {
   widthOf,
 } from './Common';
 import { colorsFor } from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 
 @Component
 export struct BooksView {
@@ -39,6 +40,7 @@ export struct BooksView {
   @State editWord: string = '';
   @State editPhonetic: string = '';
   @State editMeaning: string = '';
+  @State paneForward: boolean = true;
 
   onRevisionChanged(): void {
     this.refreshSelection();
@@ -75,6 +77,7 @@ export struct BooksView {
   }
 
   private async openBook(book: BookSummary): Promise<void> {
+    this.paneForward = true;
     this.selectedBookId = book.id;
     this.selectedListId = -1;
     this.entries = [];
@@ -111,6 +114,7 @@ export struct BooksView {
   }
 
   private async openList(list: ListSummary): Promise<void> {
+    this.paneForward = true;
     this.selectedListId = list.id;
     this.entries = [];
     await this.loadEntries(list.id);
@@ -131,6 +135,7 @@ export struct BooksView {
   }
 
   private backToBooks(): void {
+    this.paneForward = false;
     this.selectedBookId = -1;
     this.selectedListId = -1;
     this.lists = [];
@@ -138,6 +143,7 @@ export struct BooksView {
   }
 
   private backToLists(): void {
+    this.paneForward = false;
     this.selectedListId = -1;
     this.entries = [];
   }
@@ -382,6 +388,7 @@ export struct BooksView {
               width: 1.5,
               color: this.selectedBookId === book.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
             })
+            .animation(Motion.color())
             .alignItems(HorizontalAlign.Start)
           }, (book: BookSummary) => `${book.id}-${book.learnedCount}-${book.id === this.activeBookId ? 'a' : 'n'}`)
         }
@@ -455,6 +462,7 @@ export struct BooksView {
           .fontWeight(FontWeight.Medium)
           .fontColor(colorsFor(this.themeKey).primary)
           .padding({ top: 4, bottom: 8, right: 8 })
+          .clickEffect(Motion.pressButton())
           .onClick(() => {
             this.backToBooks();
           })
@@ -545,6 +553,8 @@ export struct BooksView {
                 width: 1.5,
                 color: this.selectedListId === list.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).soft
               })
+              .animation(Motion.color())
+              .clickEffect(Motion.pressCard())
               .alignItems(HorizontalAlign.Start)
               .onClick(() => {
                 this.openList(list);
@@ -575,6 +585,7 @@ export struct BooksView {
           .padding({ top: 4, bottom: 8, right: 8 })
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .clickEffect(Motion.pressButton())
           .onClick(() => {
             this.backToLists();
           })
@@ -666,6 +677,7 @@ export struct BooksView {
                 .layoutWeight(1)
                 .alignItems(HorizontalAlign.Start)
                 .margin({ left: 4, right: 6 })
+                .clickEffect(Motion.pressCard())
                 .onClick(() => {
                   this.openEntry(entry);
                 })
@@ -678,6 +690,7 @@ export struct BooksView {
                   .fontSize(12)
                   .fontColor(colorsFor(this.themeKey).primary)
                   .padding({ left: 8, right: 4, top: 8, bottom: 8 })
+                  .clickEffect(Motion.pressButton())
                   .onClick(() => {
                     this.speak(entry.word);
                   })
@@ -887,18 +900,14 @@ export struct BooksView {
         .backgroundColor(colorsFor(this.themeKey).surface)
         .borderRadius(24)
         .shadow({ radius: 44, color: colorsFor(this.themeKey).dialogShadow, offsetX: 0, offsetY: 18 })
-        .transition(
-          TransitionEffect.opacity(0)
-            .combine(TransitionEffect.scale({ x: 0.92, y: 0.92 }))
-            .animation({ duration: 220, curve: Curve.EaseOut })
-        )
+        .transition(Motion.modalPanel())
       }
       .width('100%')
       .height('100%')
       .backgroundColor(colorsFor(this.themeKey).scrim)
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center)
-      .transition(TransitionEffect.OPACITY.animation({ duration: 180, curve: Curve.EaseOut }))
+      .transition(Motion.scrim())
     }
   }
 
@@ -1005,6 +1014,7 @@ export struct BooksView {
           .layoutWeight(1)
           .width('100%')
           .padding({ left: 20, right: 20, bottom: 12 + this.bottomInset })
+          .transition(Motion.pane(this.paneForward))
         } else if (this.selectedListId < 0) {
           Column() {
             this.ListsPane(true)
@@ -1012,6 +1022,7 @@ export struct BooksView {
           .layoutWeight(1)
           .width('100%')
           .padding({ left: 20, right: 20, bottom: 12 + this.bottomInset })
+          .transition(Motion.pane(this.paneForward))
         } else {
           Column() {
             this.EntriesPane(true)
@@ -1019,6 +1030,7 @@ export struct BooksView {
           .layoutWeight(1)
           .width('100%')
           .padding({ left: 20, right: 20, bottom: 12 + this.bottomInset })
+          .transition(Motion.pane(this.paneForward))
         }
       }
       .width('100%')

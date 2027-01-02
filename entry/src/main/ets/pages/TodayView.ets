@@ -34,6 +34,7 @@ import {
   widthOf,
 } from './Common';
 import { colorsFor } from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 
 function formatMonthDay(epochDay: number): string {
   return `${monthOfEpochDay(epochDay)}月${dayOfMonthOfEpochDay(epochDay)}日`;
@@ -67,7 +68,6 @@ export struct TodayView {
   @State plan: TodayPlan | null = null;
   @State loading: boolean = false;
   @State wide: boolean = false;
-  @State entered: boolean = false;
 
   aboutToAppear(): void {
     this.loadPlan();
@@ -108,13 +108,6 @@ export struct TodayView {
       const computed = buildTodayPlan(bookId, book.title, entries, bookPlan, due, now);
       if (this.activeBookId === bookId) {
         this.plan = computed;
-        if (!this.entered) {
-          setTimeout(() => {
-            animateTo({ duration: 360, curve: Curve.EaseOut }, () => {
-              this.entered = true;
-            });
-          }, 30);
-        }
       }
     } catch (e) {
       this.plan = null;
@@ -287,6 +280,7 @@ export struct TodayView {
               .fontSize(13)
               .fontColor(colorsFor(this.themeKey).textSecondary)
               .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+              .clickEffect(Motion.pressButton())
               .onClick(() => {
                 this.clearTargetDate();
               })
@@ -296,6 +290,7 @@ export struct TodayView {
             .fontWeight(FontWeight.Medium)
             .fontColor(colorsFor(this.themeKey).primary)
             .padding({ left: 10, right: 4, top: 8, bottom: 8 })
+            .clickEffect(Motion.pressButton())
             .onClick(() => {
               this.openTargetPicker();
             })
@@ -617,9 +612,7 @@ export struct TodayView {
           .layoutWeight(1)
           .padding({ left: 24, right: 24, bottom: 16 + this.bottomInset })
           .alignItems(VerticalAlign.Top)
-          .opacity(this.entered ? 1 : 0)
-          .translate({ y: this.entered ? 0 : 12 })
-          .animation({ duration: 340, curve: Curve.EaseOut })
+          .transition(Motion.entry())
         } else {
           Scroll() {
             Column({ space: 16 }) {
@@ -633,9 +626,7 @@ export struct TodayView {
           .padding({ left: 20, right: 20, bottom: 20 + this.bottomInset })
           .scrollBar(BarState.Off)
           .align(Alignment.Top)
-          .opacity(this.entered ? 1 : 0)
-          .translate({ y: this.entered ? 0 : 12 })
-          .animation({ duration: 340, curve: Curve.EaseOut })
+          .transition(Motion.entry())
         }
       }
     }

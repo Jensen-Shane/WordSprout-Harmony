@@ -8,6 +8,7 @@ import {
   widthOf,
 } from './Common';
 import { colorsFor } from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 
 @Component
 export struct NotebookView {
@@ -128,7 +129,9 @@ export struct NotebookView {
           .padding({ left: 14, right: 12, top: 11, bottom: 11 })
           .backgroundColor(selected !== null && selected.id === entry.id ? colorsFor(this.themeKey).primarySoft : colorsFor(this.themeKey).soft)
           .borderRadius(14)
+          .animation(Motion.color())
           .alignItems(VerticalAlign.Center)
+          .clickEffect(Motion.pressCard())
           .onClick(() => {
             this.selectedId = entry.id;
           })
@@ -315,6 +318,7 @@ export struct NotebookView {
               .fontWeight(FontWeight.Medium)
               .fontColor(colorsFor(this.themeKey).primaryDark)
               .padding({ top: 4, bottom: 10, right: 8 })
+              .clickEffect(Motion.pressButton())
               .onClick(() => {
                 this.selectedId = -1;
               })

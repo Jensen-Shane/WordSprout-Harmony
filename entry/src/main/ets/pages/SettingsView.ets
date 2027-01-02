@@ -22,6 +22,7 @@ import {
   paletteSwatchSecondary,
   syncSystemColorMode,
 } from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : `${value}`;
@@ -49,6 +50,7 @@ export struct SettingsView {
   @State voiceProgress: string = '';
   @State themePalette: string = DEFAULT_THEME_PALETTE;
   @State themeMode: string = DEFAULT_THEME_MODE;
+  @State autoPlayAudio: boolean = true;
 
   aboutToAppear(): void {
     this.load();
@@ -106,6 +108,7 @@ export struct SettingsView {
       this.minute = snapshot.reminderMinute;
       this.themePalette = snapshot.themePalette;
       this.themeMode = snapshot.themeMode;
+      this.autoPlayAudio = snapshot.autoPlayAudio;
       this.loaded = true;
     } catch (e) {
       this.loaded = true;
@@ -139,6 +142,19 @@ export struct SettingsView {
     AppServices.prefs.setThemePalette(id).catch(() => {
       showToast('主题已切换，但保存失败');
     });
+  }
+
+  private async onToggleAutoPlay(isOn: boolean): Promise<void> {
+    if (!this.loaded || isOn === this.autoPlayAudio) {
+      return;
+    }
+    this.autoPlayAudio = isOn;
+    try {
+      await AppServices.prefs.setAutoPlayAudio(isOn);
+    } catch (e) {
+      this.autoPlayAudio = !isOn;
+      showToast('自动朗读设置保存失败，请重试');
+    }
   }
 
   @Builder
@@ -183,7 +199,8 @@ export struct SettingsView {
       color: this.themePalette === item.id ? colorsFor(this.themeKey).primary : colorsFor(this.themeKey).border
     })
     .alignItems(HorizontalAlign.Center)
-    .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.96 })
+    .animation(Motion.color())
+    .clickEffect(Motion.pressButton())
     .onClick(() => {
       this.onPickPalette(item.id);
     })
@@ -340,6 +357,42 @@ export struct SettingsView {
               }
               .width('100%')
               .margin({ top: 8 })
+            }
+            .width('100%')
+            .padding(18)
+            .backgroundColor(colorsFor(this.themeKey).soft)
+            .borderRadius(22)
+            .alignItems(HorizontalAlign.Start)
+
+            Column() {
+              this.SectionTitle('学习',
+                '控制进入背单词后的默认行为，设置只保存在本机。')
+              Row() {
+                Column() {
+                  Text('自动朗读单词')
+                    .fontSize(15)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(colorsFor(this.themeKey).text)
+                  Text('每张新词卡出现时自动播放单词发音：翻卡与选择题进入即读，拼写题提交答案后再读，避免提前提示答案。关闭后可随时点单词旁的朗读按钮手动播放。')
+                    .fontSize(11)
+                    .lineHeight(17)
+                    .fontColor(colorsFor(this.themeKey).textSecondary)
+                    .margin({ top: 3 })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+
+                Toggle({ type: ToggleType.Switch, isOn: this.autoPlayAudio })
+                  .selectedColor(colorsFor(this.themeKey).primary)
+                  .enabled(this.loaded)
+                  .margin({ left: 12 })
+                  .onChange((isOn: boolean) => {
+                    this.onToggleAutoPlay(isOn);
+                  })
+              }
+              .width('100%')
+              .margin({ top: 14 })
+              .alignItems(VerticalAlign.Center)
             }
             .width('100%')
             .padding(18)
