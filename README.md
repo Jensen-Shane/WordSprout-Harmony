@@ -53,7 +53,7 @@
 
 ## 安装包
 
-[Releases](https://github.com/Jensen-Shane/WordSprout-Harmony/releases) 页面提供未签名 HAP（`WordSprout-Harmony-v1.1.0-unsigned.hap`）。未签名包不能直接安装到真机，请先在 DevEco Studio 中配置自动签名后构建，或使用自己的证书对 HAP 签名后再安装。
+[Releases](https://github.com/Jensen-Shane/WordSprout-Harmony/releases) 页面提供未签名 HAP（`WordSprout-Harmony-v1.2.0-unsigned.hap`）。未签名包不能直接安装到真机，请先在 DevEco Studio 中配置自动签名后构建，或使用自己的证书对 HAP 签名后再安装。
 
 ## 说明
 
